@@ -10,6 +10,7 @@ import tempfile
 import html as h
 
 import preview
+import site_metadata
 from animation import animation_mode
 from build import ROOT, BOARDS, KINDS, DEFAULT_PRESET, number, preset_directories, preset_dir, read, validate
 
@@ -139,9 +140,19 @@ def site(folder, names, firmware=None):
                         images=assets,
                     )
                 )
-        links.append(dict(id=name, name=meta["name"]))
+        path = "" if name == DEFAULT_PRESET else name + ".html"
+        links.append(dict(id=name, name=meta["name"], path=path))
         payload = dict(__KEEBART_WASM_B64__=wasm, __KEEBART_PRESET_META__=meta)
-        html = preview.page_html()
+        html = site_metadata.with_metadata(
+            preview.page_html(), "simulator", path, meta if path else None
+        )
+        html = html.replace(
+            '<h1 id="preset-title">Keebart Display Preset Preview</h1>',
+            f'<h1 id="preset-title">{h.escape(meta["name"])}</h1>',
+        ).replace(
+            '<p id="preset-subtitle">Loading preset…</p>',
+            f'<p id="preset-subtitle">{h.escape(meta["tagline"])}</p>',
+        )
         start = html.index('<script id="keebart-inline-config">')
         end = html.index("</script>", start)
         config = "".join(
@@ -159,8 +170,13 @@ def site(folder, names, firmware=None):
         )
         file.write_text(page)
     (folder / "index.html").write_bytes((folder / (names[0] + ".html")).read_bytes())
-    (folder / "designer.html").write_text(preview.page_html("designer.html"))
-    (folder / "guide.html").write_text(preview.page_html("guide.html"))
+    paths = [link["path"] for link in links]
+    for tool in ("designer", "guide"):
+        path = tool + ".html"
+        paths.append(path)
+        page = site_metadata.with_metadata(preview.page_html(path), tool, path)
+        (folder / path).write_text(page, encoding="utf-8")
+    site_metadata.write_assets(folder, paths)
     if firmware is not None:
         (folder / "unsigned.json").write_text(json.dumps(entries, indent=2))
 
