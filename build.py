@@ -11,6 +11,8 @@ import shutil
 import struct
 import subprocess
 
+from animation import animation_mode, animation_sources
+
 ROOT = Path(__file__).resolve().parent
 BOARDS = {
     "corne_choc_pro": ("CorneChocPro", "corne_choc_pro/standard", ""),
@@ -84,6 +86,7 @@ def read(name):
         entry = KINDS[kind] + "/preset.c"
         if spec["entry"] != entry or not (path / entry).is_file() or not spec["boards"]:
             raise ValueError("Expected " + entry + " and at least one board")
+        animation_mode(path / entry)
         if not isinstance(spec["boards"], list) or len(set(spec["boards"])) != len(spec["boards"]):
             raise ValueError("List each supported board once")
         for board in spec["boards"]:
@@ -154,8 +157,12 @@ def build(name, board, role, source, out):
         + str(number(name) << 1)
         + "u);"
     )
-    diag.write_text(original.replace(old, insert))
+    changes = animation_sources(source, common, bool(snippet), animation_mode(path))
+    changes[diag] = original.replace(old, insert)
+    originals = {file: file.read_bytes() for file in changes}
     try:
+        for file, text in changes.items():
+            file.write_text(text)
         if snippet:
             app = Path(os.environ.get("ZMK_APP", "zmk/app")).resolve()
             side = "right" if role == "right" else "left"
@@ -222,7 +229,8 @@ def build(name, board, role, source, out):
             )
             data = (source / ("keebart_" + base.replace("/", "_") + "_studio.uf2")).read_bytes()
     finally:
-        diag.write_text(original)
+        for file, data_before in originals.items():
+            file.write_bytes(data_before)
     if marker.encode() not in validate(data, bool(snippet), role):
         raise ValueError("Missing preset identity")
     out.mkdir(exist_ok=True, parents=True)

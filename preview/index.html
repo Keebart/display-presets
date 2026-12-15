@@ -66,7 +66,7 @@
           <div class="scenes" id="scene-buttons"></div>
           <div class="stage-tools">
             <button type="button" class="btn" id="btn-pause">Pause</button>
-            <button type="button" class="btn" id="btn-export">Export PNG</button>
+            <button type="button" class="btn" id="btn-export">Export preview</button>
           </div>
         </div>
 
@@ -197,6 +197,7 @@
     </main>
   </div>
 
+  <script src="export.js"></script>
   <script>
     (() => {
       const OLED_W = 64, OLED_H = 128, OLED_BYTES = 1024;
@@ -265,9 +266,20 @@
       const wasmInstances = {};
       let mode = "live";
       let liveMeta = null; // "live" or "wasm"
+      const motions = window.__KEEBART_PRESET_META__?.animation || {};
+      let lastActivity = 3200, lastDraw = 0;
+      const motion = () => motions[state.display] || (isMip() ? "events" : "legacy");
+      function cadence() {
+        if (state.paused || motion() === "events") return 0;
+        if (motion() === "legacy") return 50;
+        const idle = state.nowMs - lastActivity;
+        if (motion() === "balanced" && idle >= 10000) return idle < 60000 ? 500 : 0;
+        return 100;
+      }
       let inFlight = false;
       let dirty = true;
-      let lastRev = {};
+      const lastRev = {};
+      let reconnecting = false;
 
       const $ = (id) => document.getElementById(id);
       const canvasLeft = $("canvas-left");
@@ -298,7 +310,7 @@
       function applyCanvasSizing() {
         const [w, h] = dims();
         // Assigning even the same canvas dimensions clears the pixels.
-        // Sharp MiP and paused OLED have no animation loop to redraw them.
+        // Paused and event-only scenes may never request another redraw.
         for (const canvas of [canvasLeft, canvasRight]) {
           if (canvas.width !== w) canvas.width = w;
           if (canvas.height !== h) canvas.height = h;
@@ -344,6 +356,7 @@
       }
 
       function applyScene(id) {
+        lastActivity = state.nowMs;
         if (isMip()) {
           if (id === "wireless") {
             state.centralBattery = 92; state.centralCharging = 0;
@@ -400,7 +413,7 @@
       function syncControlsFromState() {
         $("mip-wireless-section").classList.toggle("hidden", !isMip());
         $("mip-profiles-section").classList.toggle("hidden", !isMip());
-        $("btn-pause").style.display = isMip() ? "none" : "";
+        $("btn-pause").hidden = motion() === "events";
 
         $("c-batt").value = String(Math.min(100, state.centralBattery));
         $("c-batt-val").textContent = state.centralBattery <= 100 ? `${state.centralBattery}%` : "--%";
@@ -511,7 +524,7 @@
         mem[ptr + n] = 0;
       }
 
-      function renderWasm() {
+      function renderWasm(state, ctxLeft, ctxRight) {
         const inst = wasmInstances[state.display];
         if (!inst) return;
         const ex = inst.exports;
@@ -546,67 +559,75 @@
         }
       }
 
+      async function fetchFrame(state, ctxLeft, ctxRight) {
+        const qs = new URLSearchParams({
+          display: state.display,
+          layer: String(state.layer),
+          mods: String(state.mods),
+          locks: String(state.locks),
+          wpm: String(state.wpm),
+          now_ms: String(state.nowMs >>> 0),
+          layer_name: state.layerName,
+          last_key: state.lastKey,
+        });
+        if (isMip()) {
+          qs.set("c_batt", String(state.centralBattery));
+          qs.set("c_chg", String(state.centralCharging));
+          qs.set("p_batt", String(state.peripheralBattery));
+          qs.set("p_chg", String(state.peripheralCharging));
+          qs.set("p_conn", String(state.peripheralConnected));
+          qs.set("transport", String(state.transport));
+          qs.set("prof", String(state.activeProfile));
+          qs.set("bonded", String(state.profilesBonded));
+          qs.set("conn", String(state.profilesConnected));
+          qs.set("wpm_hist", state.wpmHist.join(","));
+        } else {
+          qs.set("lp", String(state.leftPresses >>> 0));
+          qs.set("rp", String(state.rightPresses >>> 0));
+          qs.set("last_ms", String(state.lastPressMs >>> 0));
+        }
+        const resp = await fetch(`/api/frame?${qs.toString()}`, { cache: "no-store" });
+        const rev = resp.headers.get("X-Preset-Revision") || "1";
+        if (!resp.ok) {
+          const info = await resp.json().catch(() => ({}));
+          throw Error(info.error || "Compile failed");
+        }
+        const bytes = new Uint8Array(await resp.arrayBuffer());
+        if (state.display !== currentDisplay()) return;
+        const [, , fbBytes] = dims();
+        if (bytes.length !== fbBytes * 2) throw Error("Incomplete frame");
+        motions[state.display] = resp.headers.get("X-Animation") || motion();
+        $("btn-pause").hidden = motion() === "events";
+        drawBuffer(ctxLeft, bytes.subarray(0, fbBytes));
+        drawBuffer(ctxRight, bytes.subarray(fbBytes));
+        return rev;
+      }
+
+      const currentDisplay = () => state.display;
       async function renderLive() {
-        if (inFlight) return;
+        if (inFlight) { dirty = true; return; }
         inFlight = true;
         try {
-          const qs = new URLSearchParams({
-            display: state.display,
-            layer: String(state.layer),
-            mods: String(state.mods),
-            locks: String(state.locks),
-            wpm: String(state.wpm),
-            now_ms: String(state.nowMs >>> 0),
-            layer_name: state.layerName,
-            last_key: state.lastKey,
-          });
-          if (isMip()) {
-            qs.set("c_batt", String(state.centralBattery));
-            qs.set("c_chg", String(state.centralCharging));
-            qs.set("p_batt", String(state.peripheralBattery));
-            qs.set("p_chg", String(state.peripheralCharging));
-            qs.set("p_conn", String(state.peripheralConnected));
-            qs.set("transport", String(state.transport));
-            qs.set("prof", String(state.activeProfile));
-            qs.set("bonded", String(state.profilesBonded));
-            qs.set("conn", String(state.profilesConnected));
-            qs.set("wpm_hist", state.wpmHist.join(","));
-          } else {
-            qs.set("lp", String(state.leftPresses >>> 0));
-            qs.set("rp", String(state.rightPresses >>> 0));
-            qs.set("last_ms", String(state.lastPressMs >>> 0));
+          const rev = await fetchFrame({...state}, ctxLeft, ctxRight);
+          if (!rev) return;
+          showError(null);
+          if (lastRev[state.display] !== rev || reconnecting) {
+            reconnecting = false;
+            lastRev[state.display] = rev;
+            setStatus("ok", 'Live · rev ' + rev);
           }
-          const resp = await fetch(`/api/frame?${qs.toString()}`, { cache: "no-store" });
-          const rev = resp.headers.get("X-Preset-Revision") || "1";
-          if (!resp.ok) {
-            const errJson = await resp.json().catch(() => ({ error: "Compile failed" }));
-            showError(errJson.error || "Compile failed");
-            return;
-          }
-          const bytes = new Uint8Array(await resp.arrayBuffer());
-          const [, , fbBytes] = dims();
-          if (bytes.length === fbBytes * 2) {
-            drawBuffer(ctxLeft, bytes.subarray(0, fbBytes));
-            drawBuffer(ctxRight, bytes.subarray(fbBytes, fbBytes * 2));
-            showError(null);
-            if (lastRev[state.display] !== rev) {
-              lastRev[state.display] = rev;
-              setStatus("ok", `Live · rev ${rev}`);
-            }
-          }
-        } catch (_err) {
-          setStatus("warn", "Reconnecting…");
+        } catch (error) {
+          if (error instanceof TypeError) { reconnecting = true; setStatus("warn", "Reconnecting…"); }
+          else showError(error.message);
         } finally {
           inFlight = false;
         }
       }
 
       function renderNow() {
-        if (mode === "wasm") {
-          renderWasm();
-        } else {
-          renderLive();
-        }
+        lastDraw = performance.now();
+        if (mode === "wasm") renderWasm(state, ctxLeft, ctxRight);
+        else renderLive();
       }
 
       function pushWpmSample(val) {
@@ -731,6 +752,7 @@
         });
 
         $("btn-pause").addEventListener("click", () => {
+          if (state.paused) state.startMs = performance.now() - state.nowMs + 3200;
           state.paused = !state.paused;
           $("btn-pause").textContent = state.paused ? "Resume" : "Pause";
           $("btn-pause").classList.toggle("active", state.paused);
@@ -754,26 +776,40 @@
           b.addEventListener("click", () => switchDisplay(b.dataset.display));
         });
 
-        $("btn-export").addEventListener("click", () => {
-          const [w, h] = dims();
-          const scale = 4, pad = 16, gap = 18;
-          const out = document.createElement("canvas");
-          out.width = pad * 2 + w * scale * 2 + gap;
-          out.height = pad * 2 + h * scale;
-          const c = out.getContext("2d");
-          c.fillStyle = "#0b111b";
-          c.fillRect(0, 0, out.width, out.height);
-          c.imageSmoothingEnabled = false;
-          c.drawImage(canvasLeft, pad, pad, w * scale, h * scale);
-          c.drawImage(canvasRight, pad + w * scale + gap, pad, w * scale, h * scale);
-          const a = document.createElement("a");
-          a.download = `keebart-${state.display}-preview.png`;
-          a.href = out.toDataURL("image/png");
-          a.click();
+        bindPreviewExport($("btn-export"), () => {
+          const snapshot = {...state, wpmHist: [...state.wpmHist]};
+          const [w,h] = dims();
+          const screens = [canvasLeft, canvasRight].map(screen => {
+            const copy = document.createElement("canvas");
+            copy.width = w;
+            copy.height = h;
+            copy.getContext("2d").drawImage(screen, 0, 0);
+            return copy;
+          });
+          return {display: snapshot.display, async frame(i, typing) {
+            // Keep the first frame and event-only intervals exactly as shown.
+            if (!i || (motion() === "events" && (!typing || i % 3))) return screens;
+            const sample = {...snapshot, nowMs: snapshot.nowMs + i*100};
+            const typed = Math.floor(i/3);
+            if (typing && typed) {
+              sample.lastKey = " KEEBART"[typed];
+              sample.wpm = 56 + typed*4;
+              sample.leftPresses += Math.ceil(typed/2);
+              sample.rightPresses += Math.floor(typed/2);
+              sample.lastPressMs = snapshot.nowMs + typed*300;
+              sample.wpmHist = [...snapshot.wpmHist.slice(1), sample.wpm];
+            }
+            const [a,b] = screens.map(screen => screen.getContext("2d"));
+            if (mode === "wasm") renderWasm(sample,a,b);
+            else await fetchFrame(sample,a,b);
+            return screens;
+          }};
         });
 
         window.addEventListener("keydown", (e) => {
-          if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+          if (document.querySelector("dialog[open]") || e.target?.matches?.("input,textarea,select")) return;
+          if (e.target?.matches?.("button,a") && [" ", "Enter"].includes(e.key)) return;
+          lastActivity = state.nowMs;
           const label = e.key === " " ? "Space" : e.key.length === 1 ? e.key.toUpperCase() : e.key.slice(0, 10);
           state.lastKey = label;
           state.lastPressMs = state.nowMs;
@@ -822,6 +858,7 @@
           try {
             const meta = await (await fetch("/api/meta", { cache: "no-store" })).json();
             liveMeta = meta;
+            Object.assign(motions, meta.animation);
             state.available = meta.available || ["sharp_mip"];
             state.display = meta.default_display || state.available[0];
             $("preset-title").textContent = meta.name || "Keebart Display Preset";
@@ -844,7 +881,8 @@
           if (!state.paused) {
             state.nowMs = Math.floor(now - state.startMs) + 3200;
           }
-          if (now < state.burstUntil && now - lastBurstStep > 160) {
+          if (!state.paused && now < state.burstUntil && now - lastBurstStep > 160) {
+            lastActivity = state.nowMs;
             lastBurstStep = now;
             state.lastKey = burstKeys[burstIdx++ % burstKeys.length];
             state.lastPressMs = state.nowMs;
@@ -853,8 +891,16 @@
             syncControlsFromState();
             dirty = true;
           }
-          // OLED animates continuously; Sharp MiP is event-driven (plus gentle hot-reload poll in live mode).
-          const shouldRender = dirty || (!isMip() && !state.paused) || (mode === "live" && now - lastLivePoll > 700);
+          const delay = cadence();
+          const shouldRender = dirty || (delay && now - lastDraw >= delay);
+          if (!shouldRender && mode === "live" && !inFlight && now - lastLivePoll > 700) {
+            // Check for source edits without ticking a frozen renderer.
+            lastLivePoll = now;
+            fetch("/api/meta", {cache:"no-store"}).then(r => r.json()).then(meta => {
+              const info = meta.displays[state.display];
+              if (reconnecting || info.error || String(info.revision) !== lastRev[state.display]) dirty = true;
+            }).catch(() => { reconnecting = true; setStatus("warn", "Reconnecting…"); });
+          }
           if (shouldRender) {
             dirty = false;
             lastLivePoll = now;

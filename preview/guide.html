@@ -72,17 +72,19 @@ git switch -c add-my-design</code></pre>
           <h2><span>3</span>Design and preview</h2>
           <p>Start your local simulator from the repository folder. Only run code you trust. This command compiles and loads the design on your computer.</p>
           <pre><code>python3 preview.py --name my_design</code></pre>
-          <p>Open the <a href="https://displays.keebart.com/designer.html" target="_blank" rel="noopener">display designer</a> and arrange both halves. Choose <strong>Export preset.c</strong>. Save the file in your new design’s <code>oled</code> or <code>sharp_mip</code> folder. The local simulator updates when you save.</p>
+          <p>Open the <a href="https://displays.keebart.com/designer.html" target="_blank" rel="noopener">display designer</a> and arrange both halves. Try <strong>+ Sweep</strong> for a moving indicator. Choose the animation mode for each display type. The mode stays with your design.</p>
+          <p>Choose <strong>Export preset.c</strong>. Save the file in your new design’s <code>oled</code> or <code>sharp_mip</code> folder. The local simulator updates when you save.</p>
           <p>Export each screen type separately. For a single screen type, delete the unused folder and remove its entry from <code>displays</code> in <code>preset.json</code>.</p>
         </section>
         <section class="card" id="submit">
           <h2><span>4</span>Submit your design</h2>
-          <p>Test typing, layer changes and long labels. On wireless screens, try low battery and a lost connection. Use <strong>Export PNG</strong> for a screenshot of both halves.</p>
+          <p>Test typing, layer changes and long labels. On wireless screens, try low battery and a lost connection.</p>
+          <p>Choose <strong>Export preview</strong> in the designer or simulator. Pick <strong>PNG</strong> for a still or <strong>WebP</strong> or <strong>GIF</strong> for a 2.4-second loop. Both screens appear together. Turn off <strong>Simulate typing</strong> to show just the animation. Download your preview.</p>
           <pre><code>git add presets/community/my_design
 git diff --cached --stat
 git commit -m "Add my display design"
 git push -u origin add-my-design</code></pre>
-          <p>Choose <strong>compare across forks</strong>. Set the base to <strong>Keebart/display-presets · main</strong> and select your fork’s <strong>add-my-design</strong> branch. Attach the screenshot and describe supported keyboards, credits and permissions. Include only your design folder.</p>
+          <p>Choose <strong>compare across forks</strong>. Set the base to <strong>Keebart/display-presets · main</strong> and select your fork’s <strong>add-my-design</strong> branch. Drag the preview into the pull request description and describe supported keyboards, credits and permissions. Commit only your design folder. Studio generates gallery previews from your code.</p>
           <a class="btn primary" href="https://github.com/Keebart/display-presets/compare" target="_blank" rel="noopener">Open a pull request ↗</a>
         </section>
       </div>
@@ -95,6 +97,13 @@ git push -u origin add-my-design</code></pre>
           <h2 class="section-title">Local preview</h2>
           <p>Install Git, Python 3.10 or later and a C compiler such as Clang or GCC.</p>
           <p>Prefer coding? Edit <code>preset.c</code> directly using the headers in <code>sdk/</code>.</p>
+        </div>
+        <div class="section">
+          <h2 class="section-title">Animation on both displays</h2>
+          <p><strong>Battery saver</strong> redraws on key and status changes.</p>
+          <p><strong>Balanced</strong> starts at 10 frames per second, slows to 2 after 10 seconds without input and pauses after a minute. Press a key to resume.</p>
+          <p><strong>Always animated</strong> plays at 10 frames per second while the display is awake.</p>
+          <p>Writing code? Start <code>preset.c</code> with <code>// Animation: balanced</code>. Use <code>events</code> or <code>always</code> for the other modes. Draw motion using <code>s-&gt;now_ms</code>.</p>
         </div>
         <div class="section">
           <h2 class="section-title">After submission</h2>

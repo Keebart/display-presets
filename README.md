@@ -39,6 +39,16 @@ The simulator opens in your browser and recompiles your design when you save. On
 
 Open the [display designer](https://displays.keebart.com/designer.html), select your screen type and drag items into place. Select an item and use the arrow keys to move it one pixel at a time. Use **Left screen** or **Right screen** to move an item between halves.
 
+Choose **Animation** for the selected screen type. Add **Sweep** to try a moving indicator. The setting travels with the design. Static labels stay still in every mode.
+
+| Mode | When it redraws | First line of `preset.c` |
+| --- | --- | --- |
+| Battery saver | Only on key or status changes | `// Animation: events` |
+| Balanced | 10 frames per second, then 2 after 10 seconds without input. Pauses after a minute and resumes on input. | `// Animation: balanced` |
+| Always animated | 10 frames per second while the display is awake | `// Animation: always` |
+
+Both OLED and Sharp MiP support all three modes. Timed rates are targets. Status changes can still update the screen immediately. Each half uses the key activity it receives. When coding by hand, include one of the lines above and use `s->now_ms` in your drawing function. Designs without a directive retain the original timing of their display type.
+
 Choose **Export preset.c** and replace the matching file in your community folder.
 
 | Your display | Where to save the exported file |
@@ -50,7 +60,9 @@ Export each screen type separately. If your design supports just one type, remov
 
 ### Submit a pull request
 
-Check typing, layer changes, held modifiers, long labels and idle screens. For wireless displays, also check low battery and connection loss. Use **Export PNG** in the simulator for a snapshot of both halves.
+Check typing, layer changes, held modifiers, long labels and idle screens. For wireless displays, also check low battery and connection loss.
+
+Choose **Export preview** in the designer or simulator. For custom code, use the local simulator running your design. Pick **PNG** for the current view, or **WebP** or **GIF** for a 2.4-second loop. Both halves appear together. Turn off **Simulate typing** to show just the animation. Preview the result, then download it.
 
 Commit only your design folder. Leave compiled firmware, generated previews and local settings out of the commit.
 
@@ -63,9 +75,11 @@ git push -u origin add-my-design
 
 1. [Open the comparison page](https://github.com/Keebart/display-presets/compare) and choose **compare across forks**.
 2. Set the base to `Keebart/display-presets` on `main`. Select your fork and `add-my-design` as the head branch.
-3. Choose **Create pull request**. Attach the PNG, list supported keyboards and explain any third-party credits and redistribution permissions.
+3. Choose **Create pull request**. Drag the PNG or animation into the pull request description, list supported keyboards and explain any third-party credits and redistribution permissions.
 
 GitHub Actions checks the preview and builds the supported firmware variants. Follow the checks on your pull request. Push fixes to the same branch to update the submission.
+
+Studio generates its gallery previews from the renderer. Attached images are for review only.
 
 **What happens after review?** Merged designs appear in the [public simulator](https://displays.keebart.com/) after the site rebuilds. Installation in Studio requires a separate compatible firmware build and signed catalog from Keebart. Keep the folder ID stable for future updates.
 
@@ -76,7 +90,7 @@ The SDK and examples are self-contained. No Studio checkout, configuration servi
 | Display | Files | Rendering |
 | --- | --- | --- |
 | OLED · Corne Choc Pro and Sofle Choc Pro | `oled/preset.c`, `sdk/oled_canvas.h` | 64 × 128. Implement `kso_preset_render`. Use `state->is_left` to select the side. Animation uses `now_ms`. |
-| Sharp MiP · Corne Choc Pro BT, Sofle Choc Pro BT and Piantor Pro BT | `sharp_mip/preset.c`, `sdk/mip_canvas.h` | 68 × 160. Implement `ksm_preset_render_left` and `ksm_preset_render_right`. Draw only on state changes. A disconnected peripheral can have limited telemetry. |
+| Sharp MiP · Corne Choc Pro BT, Sofle Choc Pro BT and Piantor Pro BT | `sharp_mip/preset.c`, `sdk/mip_canvas.h` | 68 × 160. Implement `ksm_preset_render_left` and `ksm_preset_render_right`. Animation uses `now_ms`. A disconnected peripheral can have limited telemetry. |
 
 Read the two `*_preset.h` headers for the state fields and flags. Use the SDK helpers to clip pixels and write text. Keep drawing bounded, integer-only, with at most 2 KiB of static writable data. No heap, sleeps, polling loops, device access, persistent storage, communication or input handling. Do not record key history. The firmware owns power, startup, rotation, sleep and the wireless link.
 

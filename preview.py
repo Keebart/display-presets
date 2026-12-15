@@ -17,6 +17,7 @@ import http.server
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -25,6 +26,8 @@ import threading
 import urllib.parse
 import webbrowser
 from pathlib import Path
+
+from animation import animation_mode
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_SDK = ROOT / "sdk"
@@ -35,6 +38,18 @@ def page_html(name: str = "index.html") -> str:
     folder = ROOT / "preview"
     theme = (folder / "theme.css").read_text(encoding="utf-8")
     page = (folder / name).read_text(encoding="utf-8")
+    if name == "designer.html":
+        fonts = {}
+        for display, header in (("oled", "oled_canvas.h"), ("sharp_mip", "mip_canvas.h")):
+            table = (DEFAULT_SDK / header).read_text().split("[95][5] = {")[1].split("};")[0]
+            glyphs = [int(value, 16) for value in re.findall("0x[0-9a-fA-F]{2}", table)]
+            if len(glyphs) != 475:
+                raise ValueError(f"Unexpected font in {header}")
+            fonts[display] = glyphs
+        page = page.replace("/* SDK fonts */ {}", json.dumps(fonts))
+    if name != "guide.html":
+        exports = (folder / "export.js").read_text(encoding="utf-8")
+        page = page.replace('<script src="export.js"></script>', f"<script>\n{exports}</script>")
     return page.replace('<link rel="stylesheet" href="theme.css">', f"<style>\n{theme}</style>")
 
 OLED_FB_BYTES = 64 * (128 // 8)       # 1024 bytes per half
@@ -383,6 +398,7 @@ class LivePresetCompiler:
             raise ValueError(f"Unsupported display: {display}")
         self.display = display
         self.preset_c = preset_c.resolve()
+        self.animation = "events"
         self.sdk_dir = sdk_dir.resolve()
         self.cc = find_c_compiler()
         self.tmp = Path(tempfile.mkdtemp(prefix=f"keebart-{display}-live-"))
@@ -414,8 +430,9 @@ class LivePresetCompiler:
     def _compile_locked(self) -> None:
         try:
             self.mtime_ns = self.preset_c.stat().st_mtime_ns
-        except OSError as exc:
-            self.error = f"Could not read {self.preset_c}: {exc}"
+            self.animation = animation_mode(self.preset_c, self.display)
+        except (OSError, ValueError) as exc:
+            self.error = str(exc)
             return
 
         self.revision += 1
@@ -665,6 +682,7 @@ def build_wasm_preview(
 ) -> None:
     wasm_bytes = compile_wasm(display, preset_c, sdk_dir)
     meta = read_preset_meta(preset_c.parent.parent, preset_c.parent.name)
+    meta["animation"] = {display: animation_mode(preset_c, display)}
     meta["available"] = [display]
     meta["default_display"] = display
     template = page_html()
@@ -763,6 +781,7 @@ def serve_live(
 
             if parsed.path == "/api/meta":
                 info = read_preset_meta(next(iter(presets.values())).parent.parent, "Keebart Display Preset")
+                info["animation"] = {d: c.animation for d, c in compilers.items()}
                 info["available"] = list(compilers.keys())
                 info["default_display"] = default_display
                 info["displays"] = {disp: comp.status() for disp, comp in compilers.items()}
@@ -840,7 +859,7 @@ def serve_live(
                     200,
                     frame,
                     "application/octet-stream",
-                    {"X-Preset-Revision": str(rev)},
+                    {"X-Preset-Revision": str(rev), "X-Animation": comp.animation},
                 )
                 return
 

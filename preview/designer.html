@@ -14,7 +14,7 @@
       position: relative;
       width: min(var(--screen-width), 100%);
       overflow: hidden;
-      background: #070d16;
+      background: #090d14;
       color: #e6eef8;
       border-radius: 2px;
       touch-action: none;
@@ -36,13 +36,13 @@
       cursor: move;
     }
     .mip .screen > .active { outline-color: #0369a1; }
-    .screen > .bar { background: currentColor; }
+    .screen canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
     .screen > .bar::before { content: ""; position: absolute; inset: -6px 0; }
     .half-wrap { flex-shrink: 1; min-width: 0; width: calc(var(--screen-width) + 24px); }
     .bezel { width: 100%; }
     .screen-stage { --screen-width: 192px; }
     .screen-stage:has(.mip) { --screen-width: 204px; }
-    .stage-footer { line-height: 1.5; }
+    .stage-footer { display: block; line-height: 1.5; }
     .field-grid input { min-width: 0; }
     .controls p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
     .controls strong { font-weight: 500; color: var(--text); }
@@ -91,6 +91,7 @@
           </div>
           <div class="stage-tools">
             <button class="btn" id="undo">Undo</button>
+            <button class="btn" id="media">Export preview</button>
             <button class="btn primary" id="export">Export preset.c ↓</button>
           </div>
         </div>
@@ -106,7 +107,7 @@
             </div>
           </div>
           <div class="stage-footer">
-            Drag items to move them. Use the arrow keys to adjust by one pixel.
+            Drag items or use the arrow keys. Add <strong>Sweep</strong> to try motion.
           </div>
         </div>
       </section>
@@ -137,8 +138,19 @@
           <div class="kbd-hint">Choose <strong>Left screen</strong> or <strong>Right screen</strong> to move the selected item to that half.</div>
         </div>
         <div class="section">
+          <div class="section-head">
+            <label class="section-title" for="motion">Animation</label>
+            <select id="motion" aria-describedby="cadence" style="width:auto">
+              <option value="events">Battery saver</option>
+              <option value="balanced" selected>Balanced</option>
+              <option value="always">Always animated</option>
+            </select>
+          </div>
+          <p id="cadence"></p>
+        </div>
+        <div class="section">
           <span class="section-title">Try your design</span>
-          <p>Export <strong>preset.c</strong> into your design’s <strong id="folder">oled</strong> folder. Open the local simulator to see the exact pixels.</p>
+          <p>Export <strong>preset.c</strong> into your design’s <strong id="folder">oled</strong> folder. Open the local simulator to test keypresses.</p>
           <div class="stage-tools resources">
             <a class="btn" href="https://displays.keebart.com/guide.html" target="_blank" rel="noopener">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
@@ -159,16 +171,84 @@
       </section>
     </div>
   </main>
+<script src="export.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const types={text:'Text',layer:'Layer',key:'Last key',wpm:'Typing speed',bar:'Divider',battery:'Battery'};
+const types={text:'Text',layer:'Layer',key:'Last key',wpm:'Typing speed',bar:'Divider',sweep:'Sweep',battery:'Battery'};
 const start=()=>[{type:'text',value:'KEEBART',x:11,y:14,side:0},{type:'bar',x:6,y:30,side:0},{type:'layer',x:20,y:60,side:0},{type:'key',x:17,y:94,side:0},{type:'text',value:'WPM',x:23,y:40,side:1},{type:'wpm',x:23,y:64,side:1}];
 let items=start(),index=2,side=0,mip=false,w=64,h=128,drag,history=[],layouts={};
 const curr=()=>items[index],clamp=(v,max)=>Math.max(0,Math.min(max,Math.round(v)||0));
 function save(){history.push(JSON.stringify([items,index,side]));if(history.length>60)history.shift()}
 function sample(i){return {layer:'BASE',key:'Space',wpm:'072',battery:'084%',text:i.value,bar:''}[i.type]}
-const itemWidth = item => item.type === 'bar' ? 52 : Math.max(1, sample(item).length) * 6;
-const itemHeight = item => item.type === 'bar' ? 1 : 8;
+const itemWidth = item => ['bar','sweep'].includes(item.type) ? 52 : Math.max(1, sample(item).length) * 6;
+const itemHeight = item => item.type === 'bar' ? 1 : item.type === 'sweep' ? 3 : 8;
+const fonts = /* SDK fonts */ {};
+const motions = ['balanced', 'balanced'];
+const hints = {
+ events:'Updates when a key or status changes.',
+ balanced:'Slows after 10 seconds and pauses after a minute. Press a key to resume.',
+ always:'Plays while the screen is awake.'
+};
+let activity = performance.now(), step = 0, sweepTimer;
+function paint(canvas, item, tick, key, speed) {
+ const ctx = canvas.getContext('2d');
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ ctx.fillStyle = mip ? '#131b24' : '#e8f4ff';
+ if (item.type === 'bar') return ctx.fillRect(0,0,52,1);
+ if (item.type === 'sweep') return ctx.fillRect(4*Math.abs(tick%24-12),0,4,3);
+ const text = item.type === 'key' && key ? key : item.type === 'wpm' && speed ? speed : sample(item);
+ const table = fonts[mip ? 'sharp_mip' : 'oled'];
+ for (let i=0; i<text.length; i++) {
+  for (let x=0; x<5; x++) {
+   const bits = table[(text.charCodeAt(i)-32)*5+x];
+   for (let y=0; y<7; y++) if (bits & (1<<y)) ctx.fillRect(6*i+x,y,1,1);
+  }
+ }
+}
+function tile(item, tick, key, speed) {
+ const canvas = document.createElement('canvas');
+ canvas.width = itemWidth(item);
+ canvas.height = itemHeight(item);
+ paint(canvas, item, tick, key, speed);
+ return canvas;
+}
+function animate() {
+ clearTimeout(sweepTimer);
+ const sweeps = document.querySelectorAll('.sweep canvas');
+ if (!sweeps.length || document.hidden) return;
+ const mode = motions[+mip], idle = performance.now()-activity;
+ if (mode === 'balanced' && idle >= 60000) return;
+ step = Math.floor(performance.now()/100);
+ for (const canvas of sweeps) paint(canvas, {type:'sweep'}, step);
+ if (mode !== 'events') sweepTimer = setTimeout(animate, mode === 'balanced' && idle >= 10000 ? 500 : 100);
+}
+document.addEventListener('visibilitychange', animate);
+$('motion').onchange = () => {
+ motions[+mip] = $('motion').value;
+ $('cadence').textContent = hints[motions[+mip]];
+ activity = performance.now();
+ animate();
+};
+bindPreviewExport($('media'), () => {
+ const display = mip ? 'sharp_mip' : 'oled', initial = step;
+ return {display, frame(n, typing) {
+  const pos = Math.floor(n/3), key = typing && ' KEEBART'[pos];
+  const speed = typing && pos && String(56+pos*4).padStart(3,'0');
+  const tick = initial + (motions[+mip]==='events' ? (typing ? pos*3 : 0) : n);
+  return [0,1].map(half => {
+   const canvas = document.createElement('canvas');
+   canvas.width=w; canvas.height=h;
+   const ctx = canvas.getContext('2d');
+   ctx.fillStyle = mip ? '#c6cfd6' : '#090d14';
+   ctx.fillRect(0,0,w,h);
+   for (const item of items) if (item.side === half) {
+    ctx.drawImage(tile(item,tick,key===' '?'Space':key,speed),item.x,item.y);
+   }
+   return canvas;
+  });
+ }};
+});
+
 
 function freePosition(item, half) {
  const boxes = items.filter(other => other !== item && other.side === half).map(other => ({
@@ -217,7 +297,7 @@ function draw(){
   let el=document.createElement('div'),screen=$(i.side?'right':'left'),s=screen.getBoundingClientRect().width/w;
   const width=itemWidth(i);
   i.x=clamp(i.x,w-width);i.y=clamp(i.y,h-itemHeight(i));
-  el.textContent=sample(i);el.className=i.type+(j===index?' active':'');
+  el.append(tile(i,step));el.setAttribute('aria-label',types[i.type]);el.className=i.type+(j===index?' active':'');
   el.style.cssText='left:'+i.x*s+'px;top:'+i.y*s+'px;width:'+width*s+'px;height:'+itemHeight(i)*s+'px;font-size:'+s*7.7+'px';
   el.onpointerdown=e=>{e.preventDefault();save();index=j;side=i.side;drag={ox:e.clientX,oy:e.clientY,x:i.x,y:i.y,s};draw()};
   screen.append(el)
@@ -228,7 +308,8 @@ function draw(){
  for(const id of ['x','y'])$(id).value=a?.[id]??'';
  pressed($('L'),!side); pressed($('R'),!!side);
  $('undo').disabled=!history.length;$('folder').textContent=mip?'sharp_mip':'oled';
- $('export').disabled=!items.length;
+ $('media').disabled=$('export').disabled=!items.length;
+ animate();
 }
 for(const [type,title] of Object.entries(types)){
  const b=document.createElement('button');b.className='btn';b.textContent='+ '+title;b.id='add-'+type;
@@ -237,7 +318,7 @@ for(const [type,title] of Object.entries(types)){
 }
 window.onpointermove=e=>{if(!drag||!curr())return;curr().x=drag.x+(e.clientX-drag.ox)/drag.s;curr().y=drag.y+(e.clientY-drag.oy)/drag.s;draw()};
 window.onpointerup=window.onpointercancel=()=>drag=null;
-window.onkeydown=e=>{if(e.target.matches('input,select')||!curr()||!e.key.startsWith('Arrow'))return;e.preventDefault();save();const n=e.key.slice(5);curr()[['Left','Right'].includes(n)?'x':'y']+=['Left','Up'].includes(n)?-1:1;draw()};
+window.onkeydown=e=>{if(document.querySelector('dialog[open]'))return;activity=performance.now();animate();if(e.target?.matches?.('input,select')||!curr()||!e.key.startsWith('Arrow'))return;e.preventDefault();save();const n=e.key.slice(5);curr()[['Left','Right'].includes(n)?'x':'y']+=['Left','Up'].includes(n)?-1:1;draw()};
 for (const [half,id] of ['L','R'].entries()) $(id).onclick=()=>{
  if (side === half) return;
  if (curr()) place(curr(), half, false);
@@ -260,19 +341,26 @@ function switchDisplay(display) {
  history=[];
  $('note').textContent='';
  $('add-battery').hidden=!mip;
+ $('motion').value=motions[+mip];
+ $('motion').onchange();
  draw();
 }
 for(const button of selectors) button.onclick=()=>{
  if(!button.classList.contains('active')) switchDisplay(button.dataset.display);
 };
 function generate(){
- const code=['#include "'+(mip?'mip':'oled')+'_canvas.h"'];
+ const code=['// Animation: '+motions[+mip],'#include "'+(mip?'mip':'oled')+'_canvas.h"'];
  if(!mip)code.push('void kso_preset_render(kso_canvas_t *c, const kso_state_t *s) {','    kso_clear(c);');
  for(const half of [0,1]){
   if(mip)code.push('void ksm_preset_render_'+(half?'right':'left')+'(uint8_t c[KSM_FB_BYTES], const ksm_state_t *s) {','    ksm_clear(c);','    (void)s;');
   else code.push(half?'    } else {':'    if (s->is_left) {');
   for(const i of items.filter(i=>i.side===half)){
    const at='(c, '+i.x+', '+i.y+', ';
+   if(i.type==='sweep'){
+    code.push('    { int p = (int)((s->now_ms / 100u) % 24u) - 12;',
+     '      '+(mip?'ksm':'kso')+'_fill_rect(c, '+i.x+' + 4*(p < 0 ? -p : p), '+i.y+', 4, 3, 1); }');
+    continue;
+   }
    if(i.type==='bar'){code.push('        '+(mip?'ksm':'kso')+'_fill_rect'+at+'52, 1, 1);');continue}
    let text={layer:'s->layer_name',key:'s->last_key',text:JSON.stringify(i.value)}[i.type];
    if(!text){

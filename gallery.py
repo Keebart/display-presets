@@ -10,6 +10,7 @@ import tempfile
 import html as h
 
 import preview
+from animation import animation_mode
 from build import ROOT, BOARDS, KINDS, DEFAULT_PRESET, number, preset_directories, preset_dir, read, validate
 
 
@@ -41,10 +42,11 @@ def render(kind, path):
     engine = preview.LivePresetCompiler(kind, path, ROOT / "sdk")
     data = bytearray()
     try:
+        motion = animation_mode(path, kind)
         wireless = kind == "sharp_mip"
         for scene in range(4 if wireless else 3):
-            for i in range(8):
-                t = 3100 + i * 120
+            for i in range(1 if motion == "events" else 8):
+                t = 3100 + i * 100
                 state = (
                     int(scene == 1),
                     3 if scene == 1 else 0,
@@ -74,7 +76,7 @@ def render(kind, path):
                     )
                 if err:
                     raise ValueError(err)
-                data.extend(pair)
+                data.extend(pair * (8 if motion == "events" else 1))
     finally:
         engine.close()
     if not any(data):
@@ -97,9 +99,11 @@ def site(folder, names, firmware=None):
             raise ValueError("Preset ID collision")
         ids.add(number(name))
         wasm = {}
+        meta["animation"] = {}
         for kind, spec in meta["displays"].items():
             disp = KINDS[kind]
             path = preset_dir(name) / spec["entry"]
+            meta["animation"][disp] = animation_mode(path, disp)
             pixels = render(disp, path)
             wasm[disp] = base64.b64encode(preview.compile_wasm(disp, path, ROOT / "sdk")).decode()
             # Horizon ships in Studio already. Never list it again as a download.
