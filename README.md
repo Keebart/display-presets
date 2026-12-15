@@ -2,17 +2,31 @@
 
 Design the left and right displays of a Keebart split keyboard. Use the visual designer or write a renderer in C. The simulator shows both halves as you type. You can try it without a keyboard or a Studio checkout.
 
-[Open the simulator](https://keebart.github.io/display-presets/) · [Design a display](https://keebart.github.io/display-presets/designer.html) · [Download the starter kit](https://github.com/Keebart/display-presets/archive/refs/heads/main.zip)
+[Open the simulator](https://displays.keebart.com/) · [Design a display](https://displays.keebart.com/designer.html) · [Fork on GitHub](https://github.com/Keebart/display-presets/fork)
 
 ## Creator guide
 
-Try the [interactive simulator](https://keebart.github.io/display-presets/) and [display designer](https://keebart.github.io/display-presets/designer.html) in your browser. The online simulator runs the example. To preview your own exported file, follow the steps below.
+**Want to contribute?** [Fork this repository](https://github.com/Keebart/display-presets/fork) to create a copy on your GitHub account. Clone your fork to work locally, then [submit one design folder](#submit-a-pull-request) for review.
 
-### Start with the example
+**Just experimenting?** [Download the ZIP](https://github.com/Keebart/display-presets/archive/refs/heads/main.zip), unzip it and skip to [Create your design](#create-your-design). If you decide to share it later, copy your design folder into a clone of your fork.
 
-1. Download and unzip the starter kit. Open a terminal in the folder containing `preview.py`. You need Python 3.10 or later and a C compiler such as Clang or GCC.
-2. Copy [`presets/minimal_pulse`](presets/minimal_pulse) to `presets/my_design`. In your copy of `preset.json`, change `id` to `my_design` and fill in the name, description, tagline, author and GitHub link.
-3. Start your local simulator.
+### Clone your fork
+
+Replace `YOUR_USERNAME` with your GitHub username. The commands below use the example name `my_design`. Pick a unique name and use it throughout.
+
+```sh
+git clone https://github.com/YOUR_USERNAME/display-presets.git
+cd display-presets
+git switch -c add-my-design
+```
+
+### Create your design
+
+You need Python 3.10 or later and a C compiler such as Clang or GCC. Run the commands from the folder containing `preview.py`.
+
+1. Copy [`presets/minimal_pulse`](presets/minimal_pulse) to `presets/my_design`. Leave the original example unchanged. On macOS or Linux, run `cp -R presets/minimal_pulse presets/my_design`.
+2. Edit the new folder’s `preset.json`. Set `id` to the folder name. Start with a lowercase letter and use up to 32 lowercase letters, digits or underscores. Update the title, tagline, description, author and GitHub link.
+3. Start the local simulator.
 
 ```sh
 python3 preview.py --name my_design
@@ -33,11 +47,26 @@ Choose **Export preset.c** and replace the matching file in your copy of the exa
 
 Export each screen type separately. If your design supports just one type, remove the other entry from `displays` in `preset.json` and delete its folder. Return to the simulator to check the exact pixels.
 
-### Contribute a design
+### Submit a pull request
 
-1. Check both screens while typing, switching layers and holding modifiers. Try long labels, idle screens and low battery or disconnected states where applicable.
-2. Fork this repository and add only your folder under `presets/`. Use a unique ID and keep it stable. Minimal Pulse is reserved for the example.
-3. [Open a pull request](https://github.com/Keebart/display-presets/compare) with a screenshot of both halves, attribution and permission to redistribute your code and artwork. Leave out compiled firmware.
+Check typing, layer changes, held modifiers, long labels and idle screens. For wireless displays, also check low battery and connection loss. Use **Export PNG** in the simulator for a snapshot of both halves.
+
+Commit only your design folder. Leave compiled firmware, generated previews and local settings out of the commit.
+
+```sh
+git add presets/my_design
+git diff --cached --stat
+git commit -m "Add my display design"
+git push -u origin add-my-design
+```
+
+1. [Open the comparison page](https://github.com/Keebart/display-presets/compare) and choose **compare across forks**.
+2. Set the base to `Keebart/display-presets` on `main`. Select your fork and `add-my-design` as the head branch.
+3. Choose **Create pull request**. Attach the PNG, list supported keyboards and explain any third-party credits and redistribution permissions.
+
+GitHub Actions checks the preview and builds the supported firmware variants. Follow the checks on your pull request. Push fixes to the same branch to update the submission.
+
+**What happens after review?** Merged designs appear in the [public simulator](https://displays.keebart.com/) after the site rebuilds. Installation in Studio requires a separate compatible firmware build and signed catalog from Keebart. Keep the folder ID stable for future updates.
 
 ## Drawing directly in C
 
