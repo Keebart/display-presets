@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Display designer · Keebart</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%2220%2020%20130.41%20130.41%22%3E%3Cg%20transform=%22matrix%280.74617358,0.66575145,0.66575145,-0.74617358,85.204072,85.20384%29%22%3E%3Cpath%20fill=%22%230284c7%22%20fill-rule=%22evenodd%22%20d=%22M%209.6998369,-78.459628%2076.852554,-18.538742%20A%2020,20%200%200%201%2078.4596,9.69984%20L%2018.538742,76.852554%20A%2020,20%200%200%201%20-9.69984,78.4596%20L%20-76.852554,18.538742%20A%2020,20%200%200%201%20-78.4596,-9.69984%20l%2059.920858,-67.152714%20A%2020,20%200%200%201%209.69984,-78.4596%22/%3E%3Cpath%20fill=%22%23f8fafc%22%20fill-rule=%22evenodd%22%20d=%22m%20-29,37.5%20h%2047.291796%20a%209,9%200%201%200%204e-6,-12%20H%20-22%20v%20-9%20h%2056%20v%20-49%20a%205,5%200%200%200%20-5,-5%20h%20-47.291796%20a%209,9%200%201%200%20-4e-6,12%20H%2022%20v%209%20h%20-56%20v%2049%20a%205,5%200%200%200%205,5%22/%3E%3Cpath%20fill=%22%230284c7%22%20fill-rule=%22evenodd%22%20d=%22m%20-22,4.5%20v%20-9%20h%2044%20v%209%20h%20-44%22/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css">
+  <style>
+    .screen {
+      position: relative;
+      width: min(var(--screen-width), 100%);
+      overflow: hidden;
+      background: #070d16;
+      color: #e6eef8;
+      border-radius: 2px;
+      touch-action: none;
+    }
+    .mip .screen { background: #c6cfd6; color: #131b24; }
+    .screen > div {
+      position: absolute;
+      line-height: 1;
+      font-weight: 600;
+      white-space: pre;
+      user-select: none;
+      cursor: grab;
+      text-align: center;
+    }
+    .screen > .active {
+      outline: 1.5px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 1px;
+      cursor: move;
+    }
+    .mip .screen > .active { outline-color: #0369a1; }
+    .screen > .bar { background: currentColor; }
+    .screen > .bar::before { content: ""; position: absolute; inset: -6px 0; }
+    .half-wrap { flex-shrink: 1; min-width: 0; width: calc(var(--screen-width) + 24px); }
+    .bezel { width: 100%; }
+    .screen-stage { --screen-width: 192px; }
+    .screen-stage:has(.mip) { --screen-width: 204px; }
+    .stage-footer { line-height: 1.5; }
+    .field-grid input { min-width: 0; }
+    .controls p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .controls strong { font-weight: 500; color: var(--text); }
+    #note { color: var(--success); font-size: 12.5px; }
+    #remove:hover { color: var(--error); }
+    .tools .btn { flex: 1 0 29%; min-width: 90px; }
+    .resources { margin-top: 4px; }
+    @media (max-width: 520px) {
+      .half-wrap { width: calc(var(--screen-width) + 14px); }
+      .tools .btn { flex-basis: 40%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 130.41 130.41">
+            <g transform="matrix(0.74617358,0.66575145,0.66575145,-0.74617358,85.204072,85.20384)">
+              <path fill="#0284c7" fill-rule="evenodd" d="M 9.6998369,-78.459628 76.852554,-18.538742 A 20,20 0 0 1 78.4596,9.69984 L 18.538742,76.852554 A 20,20 0 0 1 -9.69984,78.4596 L -76.852554,18.538742 A 20,20 0 0 1 -78.4596,-9.69984 l 59.920858,-67.152714 A 20,20 0 0 1 9.69984,-78.4596"/>
+              <path fill="#f8fafc" fill-rule="evenodd" d="m -29,37.5 h 47.291796 a 9,9 0 1 0 4e-6,-12 H -22 v -9 h 56 v -49 a 5,5 0 0 0 -5,-5 h -47.291796 a 9,9 0 1 0 -4e-6,12 H 22 v 9 h -56 v 49 a 5,5 0 0 0 5,5"/>
+              <path fill="#0284c7" fill-rule="evenodd" d="m -22,4.5 v -9 h 44 v 9 h -44"/>
+            </g>
+          </svg>
+        </div>
+        <div class="title-block">
+          <h1>Display designer</h1>
+          <p>Arrange the screens on your keyboard</p>
+        </div>
+      </div>
+      <div class="status-row">
+        <div class="display-switch" role="group" aria-label="Display type">
+          <button data-display="sharp_mip">Sharp MiP 68×160</button>
+          <button data-display="oled">OLED 64×128</button>
+        </div>
+        <a class="btn" href="index.html">← Simulator</a>
+      </div>
+    </header>
+    <div class="workspace">
+      <section class="card">
+        <div class="stage-header">
+          <div class="display-switch" role="group" aria-label="Move selection to screen">
+            <button id="L">Left screen</button>
+            <button id="R">Right screen</button>
+          </div>
+          <div class="stage-tools">
+            <button class="btn" id="undo">Undo</button>
+            <button class="btn primary" id="export">Export preset.c ↓</button>
+          </div>
+        </div>
+        <div class="screen-stage">
+          <div class="screens-pair">
+            <div class="half-wrap">
+              <div class="bezel"><div class="screen" id="left"></div></div>
+              <span class="half-label">Left</span>
+            </div>
+            <div class="half-wrap">
+              <div class="bezel"><div class="screen" id="right"></div></div>
+              <span class="half-label">Right</span>
+            </div>
+          </div>
+          <div class="stage-footer">
+            Drag items to move them. Use the arrow keys to adjust by one pixel.
+          </div>
+        </div>
+      </section>
+      <section class="card controls">
+        <div class="section">
+          <span class="section-title">Add an item</span>
+          <div class="row tools" id="tools"></div>
+        </div>
+        <div class="section">
+          <div class="section-head">
+            <span class="section-title" id="selected">Selection</span>
+            <button class="btn" id="remove">Remove</button>
+          </div>
+          <div class="field" id="label">
+            <label for="text">Text</label>
+            <input id="text" type="text" maxlength="10" autocomplete="off">
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label for="x">Horizontal (px)</label>
+              <input type="number" id="x" min="0">
+            </div>
+            <div class="field">
+              <label for="y">Vertical (px)</label>
+              <input type="number" id="y" min="0">
+            </div>
+          </div>
+          <div class="kbd-hint">Choose <strong>Left screen</strong> or <strong>Right screen</strong> to move the selected item to that half.</div>
+        </div>
+        <div class="section">
+          <span class="section-title">Try your design</span>
+          <p>Export <strong>preset.c</strong> into your design’s <strong id="folder">oled</strong> folder. Open the local simulator to see the exact pixels.</p>
+          <div class="stage-tools resources">
+            <a class="btn" href="https://github.com/Keebart/display-presets#creator-guide" target="_blank" rel="noopener">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>
+              </svg>
+              Creator guide ↗
+            </a>
+            <a class="btn" href="https://github.com/Keebart/display-presets/archive/refs/heads/main.zip">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
+              </svg>
+              Download starter
+            </a>
+          </div>
+          <div id="note" role="status"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+<script>
+const $=id=>document.getElementById(id);
+const types={text:'Text',layer:'Layer',key:'Last key',wpm:'Typing speed',bar:'Divider',battery:'Battery'};
+const start=()=>[{type:'text',value:'KEEBART',x:11,y:14,side:0},{type:'bar',x:6,y:30,side:0},{type:'layer',x:20,y:60,side:0},{type:'key',x:17,y:94,side:0},{type:'text',value:'WPM',x:23,y:40,side:1},{type:'wpm',x:23,y:64,side:1}];
+let items=start(),index=2,side=0,mip=false,w=64,h=128,drag,history=[],layouts={};
+const curr=()=>items[index],clamp=(v,max)=>Math.max(0,Math.min(max,Math.round(v)||0));
+function save(){history.push(JSON.stringify([items,index,side]));if(history.length>60)history.shift()}
+function sample(i){return {layer:'BASE',key:'Space',wpm:'072',battery:'084%',text:i.value,bar:''}[i.type]}
+function pressed(button, selected) {
+ button.classList.toggle('active', selected);
+ button.setAttribute('aria-pressed', selected);
+}
+function draw(){
+ for(const id of ['left','right']){const el=$(id);el.replaceChildren();el.parentElement.classList.toggle('mip',mip);el.style.aspectRatio=w+'/'+h}
+ items.forEach((i,j)=>{
+  let el=document.createElement('div'),screen=$(i.side?'right':'left'),s=screen.getBoundingClientRect().width/w;
+  let width=i.type==='bar'?52:Math.max(1,sample(i).length)*6;
+  i.x=clamp(i.x,w-width);i.y=clamp(i.y,h-8);
+  el.textContent=sample(i);el.className=i.type+(j===index?' active':'');
+  el.style.cssText='left:'+i.x*s+'px;top:'+i.y*s+'px;width:'+width*s+'px;height:'+(i.type==='bar'?1:8)*s+'px;font-size:'+s*7.7+'px';
+  el.onpointerdown=e=>{e.preventDefault();save();index=j;side=i.side;drag={ox:e.clientX,oy:e.clientY,x:i.x,y:i.y,s};draw()};
+  screen.append(el)
+ });
+ let a=curr();$('selected').textContent=a?types[a.type]:'Choose a screen';
+ for(const id of ['x','y','remove'])$(id).disabled=!a;
+ $('label').hidden=a?.type!=='text';$('text').value=a?.value||'';
+ for(const id of ['x','y'])$(id).value=a?.[id]??'';
+ pressed($('L'),!side); pressed($('R'),!!side);
+ $('undo').disabled=!history.length;$('folder').textContent=mip?'sharp_mip':'oled';
+ $('export').disabled=!items.length;
+}
+for(const [type,title] of Object.entries(types)){
+ const b=document.createElement('button');b.className='btn';b.textContent='+ '+title;b.id='add-'+type;
+ b.onclick=()=>{save();index=items.push({type,x:6,y:10+(items.length*14)%(h-22),side,value:'Hello'})-1;draw()};
+ $('tools').append(b)
+}
+window.onpointermove=e=>{if(!drag||!curr())return;curr().x=drag.x+(e.clientX-drag.ox)/drag.s;curr().y=drag.y+(e.clientY-drag.oy)/drag.s;draw()};
+window.onpointerup=window.onpointercancel=()=>drag=null;
+window.onkeydown=e=>{if(e.target.matches('input,select')||!curr()||!e.key.startsWith('Arrow'))return;e.preventDefault();save();const n=e.key.slice(5);curr()[['Left','Right'].includes(n)?'x':'y']+=['Left','Up'].includes(n)?-1:1;draw()};
+for(const [j,id] of ['L','R'].entries())$(id).onclick=()=>{save();side=j;if(curr())curr().side=j;draw()};
+$('undo').onclick=()=>{[items,index,side]=JSON.parse(history.pop());draw()};
+$('remove').onclick=()=>{save();items.splice(index,1);index=-1;drag=null;draw()};
+for(const id of ['x','y','text'])$(id).oninput=()=>{save();if(id==='text')curr().value=$(id).value.replace(/[^a-zA-Z0-9 .!_-]/g,'');else curr()[id]=+$(id).value;draw()};
+const selectors = document.querySelectorAll('[data-display]');
+function switchDisplay(display) {
+ layouts[+mip]=items;
+ mip=display==='sharp_mip';
+ w=mip?68:64;
+ h=mip?160:128;
+ for(const button of selectors) pressed(button,button.dataset.display===display);
+ items=layouts[+mip]||start();
+ index=items.length?0:-1;
+ side=curr()?.side||0;
+ drag=null;
+ history=[];
+ $('note').textContent='';
+ $('add-battery').hidden=!mip;
+ draw();
+}
+for(const button of selectors) button.onclick=()=>{
+ if(!button.classList.contains('active')) switchDisplay(button.dataset.display);
+};
+function generate(){
+ const code=['#include "'+(mip?'mip':'oled')+'_canvas.h"'];
+ if(!mip)code.push('void kso_preset_render(kso_canvas_t *c, const kso_state_t *s) {','    kso_clear(c);');
+ for(const half of [0,1]){
+  if(mip)code.push('void ksm_preset_render_'+(half?'right':'left')+'(uint8_t c[KSM_FB_BYTES], const ksm_state_t *s) {','    ksm_clear(c);','    (void)s;');
+  else code.push(half?'    } else {':'    if (s->is_left) {');
+  for(const i of items.filter(i=>i.side===half)){
+   const at='(c, '+i.x+', '+i.y+', ';
+   if(i.type==='bar'){code.push('        '+(mip?'ksm':'kso')+'_fill_rect'+at+'52, 1, 1);');continue}
+   let text={layer:'s->layer_name',key:'s->last_key',text:JSON.stringify(i.value)}[i.type];
+   if(!text){
+    let val=i.type==='wpm'?'s->wpm':half?'s->peripheral_battery':'s->central_battery';
+    code.push('    { unsigned v = '+val+"; char digits[] = {(char)('0'+v/100), (char)('0'+v/10%10), (char)('0'+v%10), "+(i.type==='battery'?"'%', ":'')+'0};');
+    text=i.type==='battery'?'v == 255 ? "--" : digits':'digits';
+   }
+   code.push('        '+(mip?'ksm_text5x7':'kso_draw_text')+at+text+', 1);');
+   if(text.includes('digits'))code.push('    }')
+  }
+  if(mip)code.push('}')
+ }
+ if(!mip)code.push('    }','}');
+ return code.join('\n')+'\n'
+}
+$('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([generate()],{type:'text/plain'}));a.download='preset.c';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);$('note').textContent='Exported for '+$('folder').textContent+'.'};
+window.onresize=draw;switchDisplay('oled');
+</script>
+</body>
+</html>

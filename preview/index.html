@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Keebart Display Preset Preview</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%2220%2020%20130.41%20130.41%22%3E%3Cg%20transform=%22matrix%280.74617358,0.66575145,0.66575145,-0.74617358,85.204072,85.20384%29%22%3E%3Cpath%20fill=%22%230284c7%22%20fill-rule=%22evenodd%22%20d=%22M%209.6998369,-78.459628%2076.852554,-18.538742%20A%2020,20%200%200%201%2078.4596,9.69984%20L%2018.538742,76.852554%20A%2020,20%200%200%201%20-9.69984,78.4596%20L%20-76.852554,18.538742%20A%2020,20%200%200%201%20-78.4596,-9.69984%20l%2059.920858,-67.152714%20A%2020,20%200%200%201%209.69984,-78.4596%22/%3E%3Cpath%20fill=%22%23f8fafc%22%20fill-rule=%22evenodd%22%20d=%22m%20-29,37.5%20h%2047.291796%20a%209,9%200%201%200%204e-6,-12%20H%20-22%20v%20-9%20h%2056%20v%20-49%20a%205,5%200%200%200%20-5,-5%20h%20-47.291796%20a%209,9%200%201%200%20-4e-6,12%20H%2022%20v%209%20h%20-56%20v%2049%20a%205,5%200%200%200%205,5%22/%3E%3Cpath%20fill=%22%230284c7%22%20fill-rule=%22evenodd%22%20d=%22m%20-22,4.5%20v%20-9%20h%2044%20v%209%20h%20-44%22/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css">
+  <script id="keebart-inline-config">
+    window.__KEEBART_PRESET_META__ = null;
+    window.__KEEBART_WASM_B64__ = null;
+    window.__KEEBART_WASM_URLS__ = null;
+  </script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 130.41 130.41">
+            <g transform="matrix(0.74617358,0.66575145,0.66575145,-0.74617358,85.204072,85.20384)">
+              <path fill="#0284c7" fill-rule="evenodd" d="M 9.6998369,-78.459628 76.852554,-18.538742 A 20,20 0 0 1 78.4596,9.69984 L 18.538742,76.852554 A 20,20 0 0 1 -9.69984,78.4596 L -76.852554,18.538742 A 20,20 0 0 1 -78.4596,-9.69984 l 59.920858,-67.152714 A 20,20 0 0 1 9.69984,-78.4596"/>
+              <path fill="#f8fafc" fill-rule="evenodd" d="m -29,37.5 h 47.291796 a 9,9 0 1 0 4e-6,-12 H -22 v -9 h 56 v -49 a 5,5 0 0 0 -5,-5 h -47.291796 a 9,9 0 1 0 -4e-6,12 H 22 v 9 h -56 v 49 a 5,5 0 0 0 5,5"/>
+              <path fill="#0284c7" fill-rule="evenodd" d="m -22,4.5 v -9 h 44 v 9 h -44"/>
+            </g>
+          </svg>
+        </div>
+        <div class="title-block">
+          <h1 id="preset-title">Keebart Display Preset Preview</h1>
+          <p id="preset-subtitle">Loading preset…</p>
+        </div>
+      </div>
+      <div class="status-row">
+        <div class="display-switch hidden" id="display-switch" role="tablist" aria-label="Display type">
+          <button type="button" data-display="sharp_mip">Sharp MiP 68×160</button>
+          <button type="button" data-display="oled">OLED 64×128</button>
+        </div>
+        <span class="pill" id="mode-pill"><span class="dot" id="status-dot"></span><span id="status-text">Connecting…</span></span>
+        <span class="pill" id="res-pill">68×160 · 1-bit</span>
+      </div>
+    </header>
+    <nav style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 16px">
+      <select aria-label="Choose a design" id="gallery" hidden><!--gallery-options--></select>
+      <a class="btn primary" style="text-decoration:none" href="designer.html">Design a display</a>
+      <a class="btn" style="text-decoration:none" href="https://github.com/Keebart/display-presets#creator-guide" target="_blank" rel="noopener">Creator guide ↗</a>
+      <a class="btn" href="https://github.com/Keebart/display-presets/archive/refs/heads/main.zip">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
+        </svg>
+        Download starter
+      </a>
+    </nav>
+
+    <div class="error-banner" id="error-banner">
+      <strong>Compilation error in preset.c</strong>
+      <pre id="error-text"></pre>
+    </div>
+
+    <main class="workspace">
+      <section class="card">
+        <div class="stage-header">
+          <div class="scenes" id="scene-buttons"></div>
+          <div class="stage-tools">
+            <button type="button" class="btn" id="btn-pause">Pause</button>
+            <button type="button" class="btn" id="btn-export">Export PNG</button>
+          </div>
+        </div>
+
+        <div class="screen-stage">
+          <div class="screens-pair">
+            <div class="half-wrap">
+              <div class="bezel" id="bezel-left">
+                <canvas id="canvas-left" width="68" height="160"></canvas>
+              </div>
+              <span class="half-label" id="label-left">Left · Central</span>
+            </div>
+            <div class="half-wrap">
+              <div class="bezel" id="bezel-right">
+                <canvas id="canvas-right" width="68" height="160"></canvas>
+              </div>
+              <span class="half-label" id="label-right">Right · Peripheral</span>
+            </div>
+          </div>
+
+          <div class="stage-footer">
+            <div class="stage-tools">
+              <span>Zoom</span>
+              <button type="button" class="btn" data-zoom="2">2×</button>
+              <button type="button" class="btn active" data-zoom="3">3×</button>
+              <button type="button" class="btn" data-zoom="4">4×</button>
+            </div>
+            <div class="stage-tools">
+              <span>Palette</span>
+              <select id="tint-select" style="width:auto;padding:4px 8px;font-size:12px;"></select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card controls">
+        <!-- Sharp MiP Wireless Telemetry -->
+        <div class="section" id="mip-wireless-section">
+          <div class="section-head">
+            <span class="section-title">Wireless Power &amp; Link</span>
+            <div class="row">
+              <button type="button" class="btn active" id="btn-transport-ble">BLE</button>
+              <button type="button" class="btn" id="btn-transport-usb">USB</button>
+            </div>
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label for="c-batt"><span>Left battery</span><span id="c-batt-val">92%</span></label>
+              <input id="c-batt" type="range" min="0" max="100" value="92">
+              <div class="row">
+                <button type="button" class="btn" id="btn-c-chg">Charging</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="p-batt"><span>Right battery</span><span id="p-batt-val">84%</span></label>
+              <input id="p-batt" type="range" min="0" max="100" value="84">
+              <div class="row">
+                <button type="button" class="btn active" id="btn-p-conn">Linked</button>
+                <button type="button" class="btn" id="btn-p-chg">Charging</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sharp MiP Bluetooth Profiles -->
+        <div class="section" id="mip-profiles-section">
+          <div class="section-head">
+            <span class="section-title">Bluetooth Profiles (1–5)</span>
+            <div class="row" id="profile-state-btns">
+              <button type="button" class="btn" data-pstate="connected">Connected</button>
+              <button type="button" class="btn" data-pstate="bonded">Bonded</button>
+              <button type="button" class="btn" data-pstate="open">Open</button>
+            </div>
+          </div>
+          <div class="profile-grid" id="profile-buttons"></div>
+        </div>
+
+        <!-- Layer -->
+        <div class="section">
+          <div class="section-head">
+            <span class="section-title">Layer</span>
+            <span style="font-size:12px;color:var(--muted)" id="layer-badge">Layer 0</span>
+          </div>
+          <div class="row" id="layer-buttons"></div>
+          <div class="field">
+            <label for="layer-name">Custom layer name</label>
+            <input id="layer-name" type="text" maxlength="32" value="BASE" placeholder="e.g. Symbols &amp; Nav">
+          </div>
+        </div>
+
+        <!-- Modifiers & Locks -->
+        <div class="section">
+          <div class="section-head"><span class="section-title">Modifiers &amp; Locks</span></div>
+          <div class="row" id="mod-buttons">
+            <button type="button" class="btn" data-mod="1">Shift</button>
+            <button type="button" class="btn" data-mod="2">Ctrl</button>
+            <button type="button" class="btn" data-mod="4">Alt</button>
+            <button type="button" class="btn" data-mod="8">GUI</button>
+          </div>
+          <div class="row" id="lock-buttons">
+            <button type="button" class="btn" data-lock="2">Caps</button>
+            <button type="button" class="btn" data-lock="8">Caps Word</button>
+            <button type="button" class="btn" data-lock="1">Num</button>
+            <button type="button" class="btn" data-lock="4">Scroll</button>
+          </div>
+        </div>
+
+        <!-- Typing & WPM -->
+        <div class="section">
+          <div class="section-head">
+            <span class="section-title">Typing &amp; WPM</span>
+            <button type="button" class="btn primary" id="btn-burst">Simulate typing burst</button>
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label for="wpm-slider"><span>WPM</span><span id="wpm-val">74</span></label>
+              <input id="wpm-slider" type="range" min="0" max="150" value="74">
+            </div>
+            <div class="field">
+              <label for="last-key">Last key label</label>
+              <input id="last-key" type="text" maxlength="23" value="Space" placeholder="e.g. Ctrl+C">
+            </div>
+          </div>
+          <div class="kbd-hint">
+            <strong>Try typing on your real keyboard</strong> anywhere outside text inputs to trigger live keypresses, modifiers, and WPM updates in your preset.
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      const OLED_W = 64, OLED_H = 128, OLED_BYTES = 1024;
+      const MIP_W = 68, MIP_H = 160, MIP_BYTES = 1360;
+
+      const PALETTES = {
+        oled: [
+          { id: "ice", label: "Ice white", bg: [9, 13, 20], fg: [232, 244, 255] },
+          { id: "sky", label: "Sky blue", bg: [7, 13, 22], fg: [125, 211, 252] },
+          { id: "amber", label: "Amber", bg: [16, 11, 6], fg: [253, 186, 116] },
+        ],
+        sharp_mip: [
+          { id: "silver", label: "Reflective light", bg: [198, 207, 214], fg: [19, 27, 36] },
+          { id: "dark", label: "Reflective dark", bg: [24, 32, 42], fg: [204, 213, 222] },
+          { id: "paper", label: "Crisp paper", bg: [226, 232, 238], fg: [14, 20, 28] },
+        ],
+      };
+
+      const SCENES = {
+        oled: [
+          { id: "typing", label: "Typing" },
+          { id: "layers", label: "Layers & Mods" },
+          { id: "idle", label: "Idle" },
+          { id: "long", label: "Long Layer" },
+        ],
+        sharp_mip: [
+          { id: "wireless", label: "Wireless" },
+          { id: "usb", label: "USB & Mods" },
+          { id: "pairing", label: "Pairing" },
+          { id: "low", label: "Low Battery" },
+        ],
+      };
+
+      const state = {
+        display: "sharp_mip",
+        available: ["sharp_mip"],
+        zoom: 3,
+        tintIdx: 0,
+        paused: false,
+        startMs: performance.now(),
+        nowMs: 3200,
+        burstUntil: 0,
+        // Shared keyboard state
+        layer: 0,
+        layerName: "BASE",
+        mods: 0,
+        locks: 0,
+        wpm: 74,
+        wpmHist: [12, 24, 38, 45, 58, 64, 71, 68, 76, 74],
+        lastKey: "Space",
+        leftPresses: 8,
+        rightPresses: 7,
+        lastPressMs: 3000,
+        // Sharp MiP wireless state
+        centralBattery: 92,
+        centralCharging: 0,
+        peripheralBattery: 84,
+        peripheralCharging: 0,
+        peripheralConnected: 1,
+        transport: 1, // 0=USB, 1=BLE
+        activeProfile: 0,
+        profilesBonded: 0b00111,
+        profilesConnected: 0b00001,
+      };
+
+      const wasmInstances = {};
+      let mode = "live";
+      let liveMeta = null; // "live" or "wasm"
+      let inFlight = false;
+      let dirty = true;
+      let lastRev = {};
+
+      const $ = (id) => document.getElementById(id);
+      const canvasLeft = $("canvas-left");
+      const canvasRight = $("canvas-right");
+      const ctxLeft = canvasLeft.getContext("2d");
+      const ctxRight = canvasRight.getContext("2d");
+
+      function isMip() { return state.display === "sharp_mip"; }
+      function dims() { return isMip() ? [MIP_W, MIP_H, MIP_BYTES] : [OLED_W, OLED_H, OLED_BYTES]; }
+
+      function setStatus(kind, text) {
+        const dot = $("status-dot");
+        dot.className = "dot" + (kind === "error" ? " error" : kind === "warn" ? " warn" : "");
+        $("status-text").textContent = text;
+      }
+
+      function showError(msg) {
+        const banner = $("error-banner");
+        if (msg) {
+          $("error-text").textContent = msg;
+          banner.classList.add("visible");
+          setStatus("error", "Compile error");
+        } else {
+          banner.classList.remove("visible");
+        }
+      }
+
+      function applyCanvasSizing() {
+        const [w, h] = dims();
+        // Assigning even the same canvas dimensions clears the pixels.
+        // Sharp MiP and paused OLED have no animation loop to redraw them.
+        for (const canvas of [canvasLeft, canvasRight]) {
+          if (canvas.width !== w) canvas.width = w;
+          if (canvas.height !== h) canvas.height = h;
+          canvas.style.width = `${w * state.zoom}px`;
+          canvas.style.height = `${h * state.zoom}px`;
+        }
+        $("bezel-left").className = "bezel" + (isMip() ? " mip" : "");
+        $("bezel-right").className = "bezel" + (isMip() ? " mip" : "");
+        $("label-left").textContent = isMip() ? "Left · Central" : "Left · Status";
+        $("label-right").textContent = isMip() ? "Right · Peripheral" : "Right · Scene";
+        $("res-pill").textContent = isMip() ? "68×160 · Sharp MiP" : "64×128 · OLED";
+      }
+
+      function rebuildTintMenu() {
+        const sel = $("tint-select");
+        const list = PALETTES[state.display];
+        if (state.tintIdx >= list.length) state.tintIdx = 0;
+        sel.innerHTML = "";
+        list.forEach((p, idx) => {
+          const opt = document.createElement("option");
+          opt.value = String(idx);
+          opt.textContent = p.label;
+          if (idx === state.tintIdx) opt.selected = true;
+          sel.appendChild(opt);
+        });
+      }
+
+      function rebuildSceneButtons() {
+        const wrap = $("scene-buttons");
+        wrap.innerHTML = "";
+        SCENES[state.display].forEach((sc, idx) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "btn" + (idx === 0 ? " active" : "");
+          b.textContent = sc.label;
+          b.dataset.scene = sc.id;
+          b.addEventListener("click", () => {
+            wrap.querySelectorAll(".btn").forEach((x) => x.classList.toggle("active", x === b));
+            applyScene(sc.id);
+          });
+          wrap.appendChild(b);
+        });
+      }
+
+      function applyScene(id) {
+        if (isMip()) {
+          if (id === "wireless") {
+            state.centralBattery = 92; state.centralCharging = 0;
+            state.peripheralBattery = 84; state.peripheralCharging = 0; state.peripheralConnected = 1;
+            state.transport = 1; state.activeProfile = 0;
+            state.profilesBonded = 0b00111; state.profilesConnected = 0b00001;
+            state.layer = 0; state.layerName = "BASE"; state.mods = 0; state.locks = 0;
+            state.wpm = 74; state.wpmHist = [12, 24, 38, 45, 58, 64, 71, 68, 76, 74];
+            state.lastKey = "Space";
+          } else if (id === "usb") {
+            state.centralBattery = 100; state.centralCharging = 1;
+            state.peripheralBattery = 68; state.peripheralCharging = 1; state.peripheralConnected = 1;
+            state.transport = 0; state.activeProfile = 1;
+            state.profilesBonded = 0b01111; state.profilesConnected = 0b00010;
+            state.layer = 2; state.layerName = "NAV"; state.mods = 1 | 8; state.locks = 8 | 1;
+            state.wpm = 92; state.wpmHist = [34, 48, 56, 72, 81, 86, 94, 88, 90, 92];
+            state.lastKey = "Ctrl+S";
+          } else if (id === "pairing") {
+            state.centralBattery = 76; state.centralCharging = 0;
+            state.peripheralBattery = 255; state.peripheralCharging = 0; state.peripheralConnected = 0;
+            state.transport = 1; state.activeProfile = 3;
+            state.profilesBonded = 0b00011; state.profilesConnected = 0b00000;
+            state.layer = 1; state.layerName = "CODE"; state.mods = 0; state.locks = 0;
+            state.wpm = 0; state.wpmHist = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+            state.lastKey = "";
+          } else if (id === "low") {
+            state.centralBattery = 14; state.centralCharging = 0;
+            state.peripheralBattery = 19; state.peripheralCharging = 0; state.peripheralConnected = 1;
+            state.transport = 1; state.activeProfile = 2;
+            state.profilesBonded = 0b00111; state.profilesConnected = 0b00100;
+            state.layer = 4; state.layerName = "Gaming & Symbols"; state.mods = 2 | 4; state.locks = 2 | 4;
+            state.wpm = 46; state.wpmHist = [20, 26, 30, 38, 42, 40, 44, 48, 45, 46];
+            state.lastKey = "Return";
+          }
+        } else {
+          if (id === "typing") {
+            state.layer = 0; state.layerName = "BASE"; state.mods = 0; state.locks = 0;
+            state.wpm = 72; state.lastKey = "Space"; state.lastPressMs = state.nowMs;
+          } else if (id === "layers") {
+            state.layer = 2; state.layerName = "NAV"; state.mods = 1 | 8; state.locks = 8;
+            state.wpm = 48; state.lastKey = "Ctrl+C"; state.lastPressMs = state.nowMs - 500;
+          } else if (id === "idle") {
+            state.layer = 0; state.layerName = "BASE"; state.mods = 0; state.locks = 0;
+            state.wpm = 0; state.lastKey = ""; state.lastPressMs = 0;
+          } else if (id === "long") {
+            state.layer = 5; state.layerName = "Symbols & Code"; state.mods = 2 | 4; state.locks = 2 | 1;
+            state.wpm = 36; state.lastKey = "Return"; state.lastPressMs = state.nowMs - 100;
+          }
+        }
+        syncControlsFromState();
+        dirty = true;
+      }
+
+      function syncControlsFromState() {
+        $("mip-wireless-section").classList.toggle("hidden", !isMip());
+        $("mip-profiles-section").classList.toggle("hidden", !isMip());
+        $("btn-pause").style.display = isMip() ? "none" : "";
+
+        $("c-batt").value = String(Math.min(100, state.centralBattery));
+        $("c-batt-val").textContent = state.centralBattery <= 100 ? `${state.centralBattery}%` : "--%";
+        $("btn-c-chg").classList.toggle("active", Boolean(state.centralCharging));
+
+        $("p-batt").value = String(state.peripheralBattery <= 100 ? state.peripheralBattery : 0);
+        $("p-batt-val").textContent = (state.peripheralConnected && state.peripheralBattery <= 100)
+          ? `${state.peripheralBattery}%` : "OFF";
+        $("btn-p-conn").classList.toggle("active", Boolean(state.peripheralConnected));
+        $("btn-p-chg").classList.toggle("active", Boolean(state.peripheralCharging));
+
+        $("btn-transport-ble").classList.toggle("active", state.transport === 1);
+        $("btn-transport-usb").classList.toggle("active", state.transport === 0);
+
+        $("layer-badge").textContent = `Layer ${state.layer}`;
+        $("layer-name").value = state.layerName;
+        $("wpm-slider").value = String(state.wpm);
+        $("wpm-val").textContent = String(state.wpm);
+        $("last-key").value = state.lastKey;
+
+        document.querySelectorAll("#layer-buttons .btn").forEach((b) => {
+          b.classList.toggle("active", Number(b.dataset.layer) === state.layer);
+        });
+        document.querySelectorAll("#mod-buttons .btn").forEach((b) => {
+          b.classList.toggle("active", (state.mods & Number(b.dataset.mod)) !== 0);
+        });
+        document.querySelectorAll("#lock-buttons .btn").forEach((b) => {
+          b.classList.toggle("active", (state.locks & Number(b.dataset.lock)) !== 0);
+        });
+        document.querySelectorAll("#display-switch button").forEach((b) => {
+          b.classList.toggle("active", b.dataset.display === state.display);
+        });
+
+        // Update 5 BT profile buttons + active state buttons
+        const activeBit = 1 << state.activeProfile;
+        document.querySelectorAll("#profile-buttons .profile-btn").forEach((b) => {
+          const i = Number(b.dataset.profile);
+          const bit = 1 << i;
+          const isAct = i === state.activeProfile;
+          const isConn = (state.profilesConnected & bit) !== 0;
+          const isBond = (state.profilesBonded & bit) !== 0;
+          b.classList.toggle("active", isAct);
+          b.querySelector(".profile-sub").textContent = isConn ? "Conn" : isBond ? "Bond" : "Open";
+        });
+        const activeState = (state.profilesConnected & activeBit)
+          ? "connected" : (state.profilesBonded & activeBit) ? "bonded" : "open";
+        document.querySelectorAll("#profile-state-btns .btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.pstate === activeState);
+        });
+      }
+
+      function updateSubtitle() {
+        if (!liveMeta) return;
+        const fileMap = liveMeta.displays && liveMeta.displays[state.display]
+          ? liveMeta.displays[state.display].file : "preset.c";
+        $("preset-subtitle").textContent = `${liveMeta.tagline || "Live preset preview"} · ${fileMap}`;
+      }
+
+      function switchDisplay(disp) {
+        if (!state.available.includes(disp)) return;
+        state.display = disp;
+        state.tintIdx = 0;
+        updateSubtitle();
+        applyCanvasSizing();
+        rebuildTintMenu();
+        rebuildSceneButtons();
+        applyScene(SCENES[disp][0].id);
+        dirty = true;
+        renderNow();
+      }
+
+      function drawBuffer(ctx, buf) {
+        const [w, h] = dims();
+        const pal = PALETTES[state.display][state.tintIdx] || PALETTES[state.display][0];
+        const img = ctx.createImageData(w, h);
+        const d = img.data;
+        if (isMip()) {
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              const bit = y * w + x;
+              const on = (buf[bit >> 3] & (1 << (bit & 7))) !== 0;
+              const off = bit * 4;
+              const c = on ? pal.fg : pal.bg;
+              d[off] = c[0]; d[off + 1] = c[1]; d[off + 2] = c[2]; d[off + 3] = 255;
+            }
+          }
+        } else {
+          for (let y = 0; y < h; y++) {
+            const pageOff = (y >> 3) * w;
+            const mask = 1 << (y & 7);
+            for (let x = 0; x < w; x++) {
+              const on = (buf[pageOff + x] & mask) !== 0;
+              const off = (y * w + x) * 4;
+              const c = on ? pal.fg : pal.bg;
+              d[off] = c[0]; d[off + 1] = c[1]; d[off + 2] = c[2]; d[off + 3] = 255;
+            }
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+      }
+
+      function writeAscii(mem, ptr, str, maxLen) {
+        const n = Math.min(str.length, maxLen);
+        for (let i = 0; i < n; i++) {
+          const code = str.charCodeAt(i);
+          mem[ptr + i] = (code >= 32 && code <= 126) ? code : 63;
+        }
+        mem[ptr + n] = 0;
+      }
+
+      function renderWasm() {
+        const inst = wasmInstances[state.display];
+        if (!inst) return;
+        const ex = inst.exports;
+        const mem = new Uint8Array(ex.memory.buffer);
+        if (isMip()) {
+          writeAscii(mem, ex.ksm_wasm_layer_name(), state.layerName, 32);
+          writeAscii(mem, ex.ksm_wasm_last_key(), state.lastKey, 23);
+          const histPtr = ex.ksm_wasm_wpm_hist();
+          for (let i = 0; i < 10; i++) mem[histPtr + i] = state.wpmHist[i] & 0xff;
+          ex.ksm_wasm_render(
+            state.centralBattery, state.centralCharging,
+            state.peripheralBattery, state.peripheralCharging, state.peripheralConnected,
+            state.transport, state.activeProfile, state.profilesBonded, state.profilesConnected,
+            state.layer, state.mods, state.locks, state.wpm, state.nowMs >>> 0
+          );
+          const lPtr = ex.ksm_wasm_left_fb();
+          const rPtr = ex.ksm_wasm_right_fb();
+          drawBuffer(ctxLeft, mem.subarray(lPtr, lPtr + MIP_BYTES));
+          drawBuffer(ctxRight, mem.subarray(rPtr, rPtr + MIP_BYTES));
+        } else {
+          writeAscii(mem, ex.kso_wasm_layer_name(), state.layerName, 32);
+          writeAscii(mem, ex.kso_wasm_last_key(), state.lastKey, 32);
+          ex.kso_wasm_render(
+            state.layer, state.mods, state.locks, state.wpm,
+            state.leftPresses >>> 0, state.rightPresses >>> 0,
+            state.lastPressMs >>> 0, state.nowMs >>> 0
+          );
+          const lPtr = ex.kso_wasm_left_fb();
+          const rPtr = ex.kso_wasm_right_fb();
+          drawBuffer(ctxLeft, mem.subarray(lPtr, lPtr + OLED_BYTES));
+          drawBuffer(ctxRight, mem.subarray(rPtr, rPtr + OLED_BYTES));
+        }
+      }
+
+      async function renderLive() {
+        if (inFlight) return;
+        inFlight = true;
+        try {
+          const qs = new URLSearchParams({
+            display: state.display,
+            layer: String(state.layer),
+            mods: String(state.mods),
+            locks: String(state.locks),
+            wpm: String(state.wpm),
+            now_ms: String(state.nowMs >>> 0),
+            layer_name: state.layerName,
+            last_key: state.lastKey,
+          });
+          if (isMip()) {
+            qs.set("c_batt", String(state.centralBattery));
+            qs.set("c_chg", String(state.centralCharging));
+            qs.set("p_batt", String(state.peripheralBattery));
+            qs.set("p_chg", String(state.peripheralCharging));
+            qs.set("p_conn", String(state.peripheralConnected));
+            qs.set("transport", String(state.transport));
+            qs.set("prof", String(state.activeProfile));
+            qs.set("bonded", String(state.profilesBonded));
+            qs.set("conn", String(state.profilesConnected));
+            qs.set("wpm_hist", state.wpmHist.join(","));
+          } else {
+            qs.set("lp", String(state.leftPresses >>> 0));
+            qs.set("rp", String(state.rightPresses >>> 0));
+            qs.set("last_ms", String(state.lastPressMs >>> 0));
+          }
+          const resp = await fetch(`/api/frame?${qs.toString()}`, { cache: "no-store" });
+          const rev = resp.headers.get("X-Preset-Revision") || "1";
+          if (!resp.ok) {
+            const errJson = await resp.json().catch(() => ({ error: "Compile failed" }));
+            showError(errJson.error || "Compile failed");
+            return;
+          }
+          const bytes = new Uint8Array(await resp.arrayBuffer());
+          const [, , fbBytes] = dims();
+          if (bytes.length === fbBytes * 2) {
+            drawBuffer(ctxLeft, bytes.subarray(0, fbBytes));
+            drawBuffer(ctxRight, bytes.subarray(fbBytes, fbBytes * 2));
+            showError(null);
+            if (lastRev[state.display] !== rev) {
+              lastRev[state.display] = rev;
+              setStatus("ok", `Live · rev ${rev}`);
+            }
+          }
+        } catch (_err) {
+          setStatus("warn", "Reconnecting…");
+        } finally {
+          inFlight = false;
+        }
+      }
+
+      function renderNow() {
+        if (mode === "wasm") {
+          renderWasm();
+        } else {
+          renderLive();
+        }
+      }
+
+      function pushWpmSample(val) {
+        state.wpm = Math.max(0, Math.min(150, val));
+        state.wpmHist = state.wpmHist.slice(1).concat([state.wpm]);
+      }
+
+      function bindUi() {
+        // Layer buttons 0..7
+        const lwrap = $("layer-buttons");
+        for (let i = 0; i < 8; i++) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "btn";
+          b.textContent = String(i);
+          b.dataset.layer = String(i);
+          b.addEventListener("click", () => {
+            const defaults = ["BASE", "CODE", "NAV", "NUM", "SYM", "MEDIA", "GAME", "SYS"];
+            state.layer = i;
+            state.layerName = defaults[i] || `LAYER ${i}`;
+            syncControlsFromState();
+            dirty = true;
+            renderNow();
+          });
+          lwrap.appendChild(b);
+        }
+
+        // 5 BT profile buttons
+        const pwrap = $("profile-buttons");
+        for (let i = 0; i < 5; i++) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "btn profile-btn";
+          b.dataset.profile = String(i);
+          b.innerHTML = `<strong>BT ${i + 1}</strong><span class="profile-sub">Open</span>`;
+          b.addEventListener("click", () => {
+            state.activeProfile = i;
+            state.transport = 1;
+            syncControlsFromState();
+            dirty = true;
+            renderNow();
+          });
+          pwrap.appendChild(b);
+        }
+
+        document.querySelectorAll("#profile-state-btns .btn").forEach((b) => {
+          b.addEventListener("click", () => {
+            const bit = 1 << state.activeProfile;
+            const target = b.dataset.pstate;
+            if (target === "connected") {
+              state.profilesBonded |= bit;
+              state.profilesConnected = bit;
+            } else if (target === "bonded") {
+              state.profilesBonded |= bit;
+              state.profilesConnected &= ~bit;
+            } else {
+              state.profilesBonded &= ~bit;
+              state.profilesConnected &= ~bit;
+            }
+            syncControlsFromState();
+            dirty = true;
+            renderNow();
+          });
+        });
+
+        $("btn-transport-ble").addEventListener("click", () => {
+          state.transport = 1; syncControlsFromState(); dirty = true; renderNow();
+        });
+        $("btn-transport-usb").addEventListener("click", () => {
+          state.transport = 0; syncControlsFromState(); dirty = true; renderNow();
+        });
+
+        $("c-batt").addEventListener("input", (e) => {
+          state.centralBattery = Number(e.target.value);
+          syncControlsFromState(); dirty = true; renderNow();
+        });
+        $("btn-c-chg").addEventListener("click", () => {
+          state.centralCharging = state.centralCharging ? 0 : 1;
+          syncControlsFromState(); dirty = true; renderNow();
+        });
+        $("p-batt").addEventListener("input", (e) => {
+          state.peripheralBattery = Number(e.target.value);
+          state.peripheralConnected = 1;
+          syncControlsFromState(); dirty = true; renderNow();
+        });
+        $("btn-p-conn").addEventListener("click", () => {
+          state.peripheralConnected = state.peripheralConnected ? 0 : 1;
+          if (state.peripheralConnected && state.peripheralBattery > 100) state.peripheralBattery = 84;
+          syncControlsFromState(); dirty = true; renderNow();
+        });
+        $("btn-p-chg").addEventListener("click", () => {
+          state.peripheralCharging = state.peripheralCharging ? 0 : 1;
+          syncControlsFromState(); dirty = true; renderNow();
+        });
+
+        document.querySelectorAll("#mod-buttons .btn").forEach((b) => {
+          b.addEventListener("click", () => {
+            state.mods ^= Number(b.dataset.mod);
+            syncControlsFromState(); dirty = true; renderNow();
+          });
+        });
+        document.querySelectorAll("#lock-buttons .btn").forEach((b) => {
+          b.addEventListener("click", () => {
+            state.locks ^= Number(b.dataset.lock);
+            syncControlsFromState(); dirty = true; renderNow();
+          });
+        });
+
+        $("layer-name").addEventListener("input", (e) => {
+          state.layerName = e.target.value; dirty = true; renderNow();
+        });
+        $("last-key").addEventListener("input", (e) => {
+          state.lastKey = e.target.value; dirty = true; renderNow();
+        });
+        $("wpm-slider").addEventListener("input", (e) => {
+          pushWpmSample(Number(e.target.value));
+          syncControlsFromState(); dirty = true; renderNow();
+        });
+
+        $("btn-burst").addEventListener("click", () => {
+          state.burstUntil = performance.now() + 2600;
+        });
+
+        $("btn-pause").addEventListener("click", () => {
+          state.paused = !state.paused;
+          $("btn-pause").textContent = state.paused ? "Resume" : "Pause";
+          $("btn-pause").classList.toggle("active", state.paused);
+        });
+
+        $("tint-select").addEventListener("change", (e) => {
+          state.tintIdx = Number(e.target.value);
+          dirty = true;
+          renderNow();
+        });
+
+        document.querySelectorAll("[data-zoom]").forEach((b) => {
+          b.addEventListener("click", () => {
+            state.zoom = Number(b.dataset.zoom);
+            document.querySelectorAll("[data-zoom]").forEach((x) => x.classList.toggle("active", x === b));
+            applyCanvasSizing();
+          });
+        });
+
+        document.querySelectorAll("#display-switch button").forEach((b) => {
+          b.addEventListener("click", () => switchDisplay(b.dataset.display));
+        });
+
+        $("btn-export").addEventListener("click", () => {
+          const [w, h] = dims();
+          const scale = 4, pad = 16, gap = 18;
+          const out = document.createElement("canvas");
+          out.width = pad * 2 + w * scale * 2 + gap;
+          out.height = pad * 2 + h * scale;
+          const c = out.getContext("2d");
+          c.fillStyle = "#0b111b";
+          c.fillRect(0, 0, out.width, out.height);
+          c.imageSmoothingEnabled = false;
+          c.drawImage(canvasLeft, pad, pad, w * scale, h * scale);
+          c.drawImage(canvasRight, pad + w * scale + gap, pad, w * scale, h * scale);
+          const a = document.createElement("a");
+          a.download = `keebart-${state.display}-preview.png`;
+          a.href = out.toDataURL("image/png");
+          a.click();
+        });
+
+        window.addEventListener("keydown", (e) => {
+          if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+          const label = e.key === " " ? "Space" : e.key.length === 1 ? e.key.toUpperCase() : e.key.slice(0, 10);
+          state.lastKey = label;
+          state.lastPressMs = state.nowMs;
+          if ((state.leftPresses + state.rightPresses) % 2 === 0) state.leftPresses++; else state.rightPresses++;
+          pushWpmSample(Math.min(135, Math.max(48, state.wpm + 6)));
+          syncControlsFromState();
+          dirty = true;
+          renderNow();
+        });
+      }
+
+      async function boot() {
+        bindUi();
+        const gallery = $("gallery");
+        gallery.hidden = gallery.options.length < 2;
+        gallery.onchange = () => { location.href = gallery.value+".html"; };
+        if (location.protocol === 'file:') document.querySelector("nav").hidden = true;
+        const b64Map = window.__KEEBART_WASM_B64__;
+        const urlMap = window.__KEEBART_WASM_URLS__;
+        const inlineMeta = window.__KEEBART_PRESET_META__;
+
+        if (b64Map || urlMap) {
+          mode = "wasm";
+          const entries = b64Map ? Object.entries(b64Map) : Object.entries(urlMap);
+          for (const [disp, src] of entries) {
+            let bytes;
+            if (b64Map) {
+              const bin = atob(src);
+              bytes = new Uint8Array(bin.length);
+              for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            } else {
+              bytes = new Uint8Array(await (await fetch(src)).arrayBuffer());
+            }
+            const { instance } = await WebAssembly.instantiate(bytes, {});
+            wasmInstances[disp] = instance;
+          }
+          state.available = Object.keys(wasmInstances);
+          state.display = (inlineMeta && inlineMeta.default_display) || state.available[0];
+          if (inlineMeta) {
+            $("preset-title").textContent = inlineMeta.name || "Keebart Display Preset";
+            $("preset-subtitle").textContent = inlineMeta.tagline || "Standalone WebAssembly browser preview";
+          }
+          setStatus("ok", "Live preview");
+        } else {
+          mode = "live";
+          try {
+            const meta = await (await fetch("/api/meta", { cache: "no-store" })).json();
+            liveMeta = meta;
+            state.available = meta.available || ["sharp_mip"];
+            state.display = meta.default_display || state.available[0];
+            $("preset-title").textContent = meta.name || "Keebart Display Preset";
+            updateSubtitle();
+          } catch (_e) {
+            setStatus("warn", "Server unavailable");
+          }
+        }
+
+        const sw = $("display-switch");
+        sw.classList.toggle("hidden", state.available.length < 2);
+        switchDisplay(state.display);
+
+        let lastBurstStep = 0;
+        let lastLivePoll = 0;
+        const burstKeys = ["K", "E", "E", "B", "Space", "A", "R", "T", "Enter"];
+        let burstIdx = 0;
+
+        function tick(now) {
+          if (!state.paused) {
+            state.nowMs = Math.floor(now - state.startMs) + 3200;
+          }
+          if (now < state.burstUntil && now - lastBurstStep > 160) {
+            lastBurstStep = now;
+            state.lastKey = burstKeys[burstIdx++ % burstKeys.length];
+            state.lastPressMs = state.nowMs;
+            if (burstIdx % 2 === 0) state.leftPresses++; else state.rightPresses++;
+            pushWpmSample(62 + ((burstIdx * 11) % 42));
+            syncControlsFromState();
+            dirty = true;
+          }
+          // OLED animates continuously; Sharp MiP is event-driven (plus gentle hot-reload poll in live mode).
+          const shouldRender = dirty || (!isMip() && !state.paused) || (mode === "live" && now - lastLivePoll > 700);
+          if (shouldRender) {
+            dirty = false;
+            lastLivePoll = now;
+            renderNow();
+          }
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
