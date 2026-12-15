@@ -2,13 +2,14 @@
 
 Design the left and right displays of a Keebart split keyboard. Use the visual designer or write a renderer in C. The simulator shows both halves as you type. You can try it without a keyboard or a Studio checkout.
 
-[Open the simulator](https://displays.keebart.com/) · [Design a display](https://displays.keebart.com/designer.html) · [Fork on GitHub](https://github.com/Keebart/display-presets/fork)
+[Open the simulator](https://displays.keebart.com/) · [Design a display](https://displays.keebart.com/designer.html) · [Creator guide](https://displays.keebart.com/guide.html)
 
 ## Creator guide
 
-**Want to contribute?** [Fork this repository](https://github.com/Keebart/display-presets/fork) to create a copy on your GitHub account. Clone your fork to work locally, then [submit one design folder](#submit-a-pull-request) for review.
+Try both versions of **Keebart Horizon** in the [simulator](https://displays.keebart.com/). OLED shows a moonlit mountain scene. Sharp MiP shows a lighthouse and wireless status.
 
-**Just experimenting?** [Download the ZIP](https://github.com/Keebart/display-presets/archive/refs/heads/main.zip), unzip it and skip to [Create your design](#create-your-design). If you decide to share it later, copy your design folder into a clone of your fork.
+- [Official designs](presets/official) contain the renderers maintained by Keebart.
+- [Community designs](presets/community) are contributed one folder at a time. [Fork this repository](https://github.com/Keebart/display-presets/fork), clone your fork and [submit a pull request](#submit-a-pull-request).
 
 ### Clone your fork
 
@@ -24,8 +25,8 @@ git switch -c add-my-design
 
 You need Python 3.10 or later and a C compiler such as Clang or GCC. Run the commands from the folder containing `preview.py`.
 
-1. Copy [`presets/minimal_pulse`](presets/minimal_pulse) to `presets/my_design`. Leave the original example unchanged. On macOS or Linux, run `cp -R presets/minimal_pulse presets/my_design`.
-2. Edit the new folder’s `preset.json`. Set `id` to the folder name. Start with a lowercase letter and use up to 32 lowercase letters, digits or underscores. Update the title, tagline, description, author and GitHub link.
+1. Copy [`presets/official/keebart_horizon`](presets/official/keebart_horizon) to `presets/community/my_design`. Leave the official files unchanged. On macOS or Linux, run `cp -R presets/official/keebart_horizon presets/community/my_design`.
+2. Edit the new folder’s `preset.json`. Set `id` to the folder name. Start with a lowercase letter and use up to 32 lowercase letters, digits or underscores. Update the name, tagline, description, author and GitHub link.
 3. Start the local simulator.
 
 ```sh
@@ -36,14 +37,14 @@ The simulator opens in your browser and recompiles your design when you save. On
 
 ### Design both halves
 
-Choose **Design a display**, select your screen type and drag items into place. Select an item and use the arrow keys to move it one pixel at a time. Use **Left screen** or **Right screen** to move an item between halves.
+Open the [display designer](https://displays.keebart.com/designer.html), select your screen type and drag items into place. Select an item and use the arrow keys to move it one pixel at a time. Use **Left screen** or **Right screen** to move an item between halves.
 
-Choose **Export preset.c** and replace the matching file in your copy of the example.
+Choose **Export preset.c** and replace the matching file in your community folder.
 
 | Your display | Where to save the exported file |
 | --- | --- |
-| OLED | `presets/my_design/oled/preset.c` |
-| Sharp MiP | `presets/my_design/sharp_mip/preset.c` |
+| OLED | `presets/community/my_design/oled/preset.c` |
+| Sharp MiP | `presets/community/my_design/sharp_mip/preset.c` |
 
 Export each screen type separately. If your design supports just one type, remove the other entry from `displays` in `preset.json` and delete its folder. Return to the simulator to check the exact pixels.
 
@@ -54,7 +55,7 @@ Check typing, layer changes, held modifiers, long labels and idle screens. For w
 Commit only your design folder. Leave compiled firmware, generated previews and local settings out of the commit.
 
 ```sh
-git add presets/my_design
+git add presets/community/my_design
 git diff --cached --stat
 git commit -m "Add my display design"
 git push -u origin add-my-design

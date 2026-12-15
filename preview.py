@@ -4,7 +4,7 @@
 Usage:
   python3 preview.py
   python3 preview.py --display sharp_mip
-  python3 preview.py --display oled --preset presets/minimal_pulse/oled/preset.c
+  python3 preview.py --display oled --preset presets/official/keebart_horizon/oled/preset.c
   python3 preview.py --display sharp_mip --build-html sharp-mip-preview.html
   python3 preview.py --display oled --build-html oled-preview.html --pages-dir preview-site
 """
@@ -173,6 +173,8 @@ WASM_STRING_H = r"""
 void *memset(void *dst, int value, size_t count);
 void *memcpy(void *dst, const void *src, size_t count);
 size_t strlen(const char *s);
+int strcmp(const char *a, const char *b);
+char *strncpy(char *dst, const char *src, size_t count);
 """
 
 WASM_LIBC_STUBS_C = r"""
@@ -190,6 +192,18 @@ void *memcpy(void *dst, const void *src, size_t count) {
     for (size_t i = 0; i < count; i++) {
         d[i] = s[i];
     }
+    return dst;
+}
+
+int strcmp(const char *a, const char *b) {
+    while (*a && *a == *b) { a++; b++; }
+    return (unsigned char)*a - (unsigned char)*b;
+}
+
+char *strncpy(char *dst, const char *src, size_t count) {
+    size_t i = 0;
+    for (; i < count && src[i]; i++) dst[i] = src[i];
+    for (; i < count; i++) dst[i] = 0;
     return dst;
 }
 
@@ -650,7 +664,7 @@ def build_wasm_preview(
     pages_dir: Path | None,
 ) -> None:
     wasm_bytes = compile_wasm(display, preset_c, sdk_dir)
-    meta = read_preset_meta(ROOT / "presets" / os.environ.get("KEEBART_DISPLAY", "minimal_pulse"), preset_c.parent.name)
+    meta = read_preset_meta(preset_c.parent.parent, preset_c.parent.name)
     meta["available"] = [display]
     meta["default_display"] = display
     template = page_html()
@@ -692,21 +706,20 @@ def build_wasm_preview(
         (pages_dir / "index.html").write_text(static_html, encoding="utf-8")
         (pages_dir / wasm_name).write_bytes(wasm_bytes)
         (pages_dir / "designer.html").write_text(page_html("designer.html"), encoding="utf-8")
-        shutil.copyfile(ROOT / "README.md", pages_dir / "guide.txt")
+        (pages_dir / "guide.html").write_text(page_html("guide.html"), encoding="utf-8")
         print(f"Wrote static {display} preview site: {pages_dir}/ (wasm={len(wasm_bytes)} bytes)")
 
 
-def discover_presets(explicit_display: str | None, explicit_preset: Path | None) -> tuple[dict[str, Path], str]:
+def discover_presets(explicit_display: str | None, explicit_preset: Path | None, name: str) -> tuple[dict[str, Path], str]:
     found: dict[str, Path] = {}
     if explicit_preset:
         disp = explicit_display or ("sharp_mip" if "mip" in str(explicit_preset).lower() else "oled")
         found[disp] = explicit_preset.resolve()
         return found, disp
 
-    from build import KINDS, read
-    name = os.environ.get("KEEBART_DISPLAY", "minimal_pulse")
+    from build import KINDS, read, preset_dir
     for kind, spec in read(name)["displays"].items():
-        found[KINDS[kind]] = ROOT / "presets" / name / spec["entry"]
+        found[KINDS[kind]] = preset_dir(name) / spec["entry"]
     if not found:
         raise SystemExit("No preset.c found (expected oled/preset.c and/or sharp_mip/preset.c).")
     default_disp = explicit_display if explicit_display in found else ("sharp_mip" if "sharp_mip" in found else "oled")
@@ -741,18 +754,15 @@ def serve_live(
 
         def do_GET(self) -> None:
             parsed = urllib.parse.urlparse(self.path)
-            if parsed.path == "/guide.txt":
-                self._send(200, (ROOT / "README.md").read_bytes(), "text/plain; charset=utf-8")
-                return
-            if parsed.path == "/designer.html":
-                self._send(200, page_html("designer.html").encode(), "text/html; charset=utf-8")
+            if parsed.path in ("/guide.html", "/designer.html"):
+                self._send(200, page_html(parsed.path[1:]).encode(), "text/html; charset=utf-8")
                 return
             if parsed.path in ("/", "/index.html"):
                 self._send(200, html_bytes, "text/html; charset=utf-8")
                 return
 
             if parsed.path == "/api/meta":
-                info = read_preset_meta(ROOT / "presets" / os.environ.get("KEEBART_DISPLAY", "minimal_pulse"), "Keebart Display Preset")
+                info = read_preset_meta(next(iter(presets.values())).parent.parent, "Keebart Display Preset")
                 info["available"] = list(compilers.keys())
                 info["default_display"] = default_display
                 info["displays"] = {disp: comp.status() for disp, comp in compilers.items()}
@@ -865,11 +875,11 @@ def main() -> None:
     parser.add_argument("--no-open", action="store_true", help="Do not automatically open a browser tab")
     parser.add_argument("--build-html", type=Path, default=None, help="Write standalone WebAssembly HTML file")
     parser.add_argument("--pages-dir", type=Path, default=None, help="Write static WebAssembly site directory")
-    parser.add_argument("--name", default="minimal_pulse", help="Preset folder name")
+    from build import DEFAULT_PRESET
+    parser.add_argument("--name", default=DEFAULT_PRESET, help="Preset folder name")
     args = parser.parse_args()
-    os.environ["KEEBART_DISPLAY"] = args.name
 
-    presets, default_display = discover_presets(args.display, args.preset)
+    presets, default_display = discover_presets(args.display, args.preset, args.name)
     sdk_dir = find_sdk_dir(args.sdk_dir, args.display if (args.build_html or args.pages_dir) else None)
 
     if args.build_html or args.pages_dir:

@@ -30,16 +30,14 @@ jobs:
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           from build import *
           jobs = []
-          for folder in sorted((ROOT/'presets').iterdir()):
-              if not folder.is_dir():
-                  continue
-              for spec in read(folder.name)['displays'].values():
+          for name in preset_directories():
+              for spec in read(name)['displays'].values():
                   for board in spec['boards']:
                       roles = ['left','right','peripheral'] if BOARDS[board][2] else ['wired']
                       for role in roles:
-                          jobs.append(dict(preset=folder.name,board=board,role=role))
+                          jobs.append(dict(preset=name,board=board,role=role))
           print('matrix=' + json.dumps(dict(include=jobs)))
-          print('contributions=' + json.dumps(any(j['preset'] != 'minimal_pulse' for j in jobs)))
+          print('contributions=' + json.dumps(any(j['preset'] != DEFAULT_PRESET for j in jobs)))
           PY
       - run: python3 gallery.py site
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -75,7 +73,7 @@ jobs:
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
   firmware:
     needs: preview
-    # Keep the example available for PR checks and explicit build runs.
+    # Keep Horizon available for PR checks and explicit build runs.
     if: github.event_name != 'push' || needs.preview.outputs.contributions == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 35

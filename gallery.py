@@ -7,11 +7,10 @@ import json
 from pathlib import Path
 import subprocess
 import tempfile
-import zipfile
 import html as h
 
 import preview
-from build import BOARDS, KINDS, ROOT, number, read, validate
+from build import ROOT, BOARDS, KINDS, DEFAULT_PRESET, number, preset_directories, preset_dir, read, validate
 
 
 def render(kind, path):
@@ -89,40 +88,8 @@ def write_blob(folder, data):
     return dict(sha256=digest, bytes=len(data))
 
 
-def starter(folder):
-    # Allowlist the creator tools and example. Never package a checkout, build
-    # directories, local secrets, other designers' files or binaries.
-    files = [
-        "README.md",
-        "preview.py",
-        "gallery.py",
-        "build.py",
-        ".gitignore",
-        ".github/workflows/build-preset.yml",
-        ".github/pull_request_template.md",
-        "preview/index.html",
-        "preview/theme.css",
-        "preview/designer.html",
-        "sdk/oled_canvas.h",
-        "sdk/oled_preset.h",
-        "sdk/mip_canvas.h",
-        "sdk/mip_preset.h",
-        "presets/minimal_pulse/preset.json",
-        "presets/minimal_pulse/oled/preset.c",
-        "presets/minimal_pulse/sharp_mip/preset.c",
-    ]
-    with zipfile.ZipFile(folder / "display-presets.zip", "w", zipfile.ZIP_DEFLATED) as bundle:
-        for name in files:
-            path = ROOT / name
-            if path.resolve() != path:
-                raise ValueError("Links are not allowed")
-            bundle.write(path, "display-presets/" + name)
-    (folder / "guide.txt").write_bytes((ROOT / "README.md").read_bytes())
-
-
-def site(folder, names, firmware=None, *, include_example=False):
+def site(folder, names, firmware=None):
     folder.mkdir(exist_ok=True, parents=True)
-    starter(folder)
     entries, ids, links = [], set(), []
     for name in names:
         meta = read(name)
@@ -132,12 +99,11 @@ def site(folder, names, firmware=None, *, include_example=False):
         wasm = {}
         for kind, spec in meta["displays"].items():
             disp = KINDS[kind]
-            path = ROOT / "presets" / name / spec["entry"]
+            path = preset_dir(name) / spec["entry"]
             pixels = render(disp, path)
             wasm[disp] = base64.b64encode(preview.compile_wasm(disp, path, ROOT / "sdk")).decode()
-            # The starter remains available to creators and exercises both
-            # toolchains in CI. It is not a customer gallery submission.
-            if firmware is None or (name == "minimal_pulse" and not include_example):
+            # Horizon ships in Studio already. Never list it again as a download.
+            if firmware is None or name == DEFAULT_PRESET:
                 continue
             frames = write_blob(folder, pixels)
             for board in spec["boards"]:
@@ -190,6 +156,7 @@ def site(folder, names, firmware=None, *, include_example=False):
         file.write_text(page)
     (folder / "index.html").write_bytes((folder / (names[0] + ".html")).read_bytes())
     (folder / "designer.html").write_text(preview.page_html("designer.html"))
+    (folder / "guide.html").write_text(preview.page_html("guide.html"))
     if firmware is not None:
         (folder / "unsigned.json").write_text(json.dumps(entries, indent=2))
 
@@ -199,19 +166,6 @@ if __name__ == "__main__":
     p.add_argument("folder", type=Path)
     p.add_argument("--firmware", type=Path)
     p.add_argument("--preset")
-    p.add_argument(
-        "--include-example",
-        action="store_true",
-        help="Include the SDK example for local installation tests only",
-    )
     args = p.parse_args()
-    site(
-        args.folder,
-        (
-            [args.preset]
-            if args.preset
-            else sorted(p.name for p in (ROOT / "presets").iterdir() if p.is_dir())
-        ),
-        args.firmware,
-        include_example=args.include_example,
-    )
+    names = [args.preset] if args.preset else list(preset_directories())
+    site(args.folder, names, args.firmware)

@@ -1,9 +1,9 @@
 {
   "schema": 2,
-  "id": "minimal_pulse",
-  "name": "Minimal Pulse",
-  "tagline": "Bold type and live keyboard status",
-  "description": "Follow the active layer and modifiers on the left. See activity and connection details on the right.",
+  "id": "keebart_horizon",
+  "name": "Keebart Horizon",
+  "tagline": "Live keyboard status, from the mountains to the coast",
+  "description": "See your active layer, modifiers and last key on the left. On the right, enjoy a moonlit mountain scene on OLED or a coastal lighthouse on Sharp MiP.",
   "displays": {
     "oled_64x128": {
       "entry": "oled/preset.c",
@@ -23,6 +23,6 @@
   },
   "author": {
     "name": "Keebart",
-    "github": "https://github.com/Keebart/display-presets"
+    "github": "https://github.com/Keebart"
   }
 }

@@ -22,16 +22,47 @@ BOARDS = {
 KINDS = {"oled_64x128": "oled", "sharp_mip_68x160": "sharp_mip"}
 
 
+DEFAULT_PRESET = "keebart_horizon"
+
+
 def number(name):
+    if name == DEFAULT_PRESET:
+        return 0  # Horizon is already installed in standard Studio firmware.
     return int(hashlib.sha256(name.encode()).hexdigest()[:7], 16) or 1
 
 
+def preset_directories():
+    """Order the built-in default first and reject ambiguous or linked IDs."""
+    folders = {}
+    for group in ("official", "community"):
+        root = ROOT / "presets" / group
+        if root.resolve() != root:
+            raise ValueError("Links are not allowed")
+        for path in sorted(root.iterdir()):
+            if path.is_symlink():
+                raise ValueError("Links are not allowed")
+            if not path.is_dir():
+                continue
+            name = path.name
+            if not re.fullmatch("[a-z][a-z0-9_]{0,31}", name):
+                raise ValueError("Use a lowercase preset folder name")
+            if name in folders or name in {"index", "designer", "guide"}:
+                raise ValueError(f"Duplicate or reserved design ID: {name}")
+            folders[name] = path
+    if folders.get(DEFAULT_PRESET) != ROOT / "presets" / "official" / DEFAULT_PRESET:
+        raise ValueError("Missing official Keebart Horizon preset")
+    return {DEFAULT_PRESET: folders.pop(DEFAULT_PRESET), **folders}
+
+
+def preset_dir(name):
+    try:
+        return preset_directories()[name]
+    except KeyError:
+        raise ValueError(f"Unknown preset: {name}") from None
+
+
 def read(name):
-    if not re.fullmatch("[a-z][a-z0-9_]{0,31}", name):
-        raise ValueError("Use a lowercase preset folder name")
-    if name in {"index", "designer"}:
-        raise ValueError("This name is reserved for the simulator")
-    path = ROOT / "presets" / name
+    path = preset_dir(name)
     if path.resolve() != path or any(p.is_symlink() for p in path.rglob("*")):
         raise ValueError("Links are not allowed")
     meta = json.loads((path / "preset.json").read_text())
@@ -104,9 +135,7 @@ def build(name, board, role, source, out):
         raise ValueError("Board not supported by this preset")
     if role not in (["left", "right", "peripheral"] if snippet else ["wired"]):
         raise ValueError("Wrong firmware role")
-    if name in {"index", "designer"}:
-        raise ValueError("This name is reserved for the simulator")
-    path = ROOT / "presets" / name / meta["displays"][kind]["entry"]
+    path = preset_dir(name) / meta["displays"][kind]["entry"]
     common = source / ("studio" if snippet else "keyboards/keebart/common")
     release = int(
         re.search(r"#define KEEBART_RELEASE_ID (\d+)", (common / "release.h").read_text())[1]
@@ -176,10 +205,10 @@ def build(name, board, role, source, out):
                 )
             data = (builddir / "zephyr/zmk.uf2").read_bytes()
         else:
-            dest = common / "display/presets" / name
+            dest = common / "display/presets" / "creator_build"
             dest.mkdir(exist_ok=True)
             shutil.copyfile(path, dest / "preset.c")
-            flag = r"-DKEEBART_OLED_PRESET_FILE=\"display/presets/" + name + r"/preset.c\""
+            flag = r"-DKEEBART_OLED_PRESET_FILE=\"display/presets/creator_build/preset.c\""
             subprocess.run(
                 [
                     "make",
