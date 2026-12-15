@@ -167,6 +167,46 @@ let items=start(),index=2,side=0,mip=false,w=64,h=128,drag,history=[],layouts={}
 const curr=()=>items[index],clamp=(v,max)=>Math.max(0,Math.min(max,Math.round(v)||0));
 function save(){history.push(JSON.stringify([items,index,side]));if(history.length>60)history.shift()}
 function sample(i){return {layer:'BASE',key:'Space',wpm:'072',battery:'084%',text:i.value,bar:''}[i.type]}
+const itemWidth = item => item.type === 'bar' ? 52 : Math.max(1, sample(item).length) * 6;
+const itemHeight = item => item.type === 'bar' ? 1 : 8;
+
+function freePosition(item, half) {
+ const boxes = items.filter(other => other !== item && other.side === half).map(other => ({
+  x: other.x, y: other.y, right: other.x + itemWidth(other), bottom: other.y + itemHeight(other)
+ }));
+ const width = itemWidth(item), height = itemHeight(item);
+ const center = Math.floor((w - width) / 2);
+ // Try the same position on a move, then the center below existing content.
+ // If the bottom is full, check the open gaps between items.
+ for (const gap of [4, 0]) {
+  const edges = boxes.map(box => box.bottom + gap);
+  const rows = [Math.max(10, ...edges), 0, ...edges];
+  const cols = [center, 0, ...boxes.map(box => box.right + gap)];
+  const fits = (x, y) => x + width <= w && y + height <= h && boxes.every(box =>
+   x >= box.right + gap || y >= box.bottom + gap ||
+   x + width + gap <= box.x || y + height + gap <= box.y);
+  if (item.x !== undefined && fits(item.x, item.y)) return {x:item.x, y:item.y};
+  for (const y of rows) {
+   for (const x of cols) if (fits(x, y)) return {x, y};
+  }
+ }
+ return null;
+}
+
+function place(item, half, add) {
+ const position = freePosition(item, half);
+ if (!position) {
+  $('note').textContent = 'No space here. Move an item or try the other screen.';
+  return;
+ }
+ save();
+ side = half;
+ Object.assign(item, position, {side});
+ if (add) index = items.push(item) - 1;
+ $('note').textContent = '';
+ draw();
+}
+
 function pressed(button, selected) {
  button.classList.toggle('active', selected);
  button.setAttribute('aria-pressed', selected);
@@ -175,10 +215,10 @@ function draw(){
  for(const id of ['left','right']){const el=$(id);el.replaceChildren();el.parentElement.classList.toggle('mip',mip);el.style.aspectRatio=w+'/'+h}
  items.forEach((i,j)=>{
   let el=document.createElement('div'),screen=$(i.side?'right':'left'),s=screen.getBoundingClientRect().width/w;
-  let width=i.type==='bar'?52:Math.max(1,sample(i).length)*6;
-  i.x=clamp(i.x,w-width);i.y=clamp(i.y,h-8);
+  const width=itemWidth(i);
+  i.x=clamp(i.x,w-width);i.y=clamp(i.y,h-itemHeight(i));
   el.textContent=sample(i);el.className=i.type+(j===index?' active':'');
-  el.style.cssText='left:'+i.x*s+'px;top:'+i.y*s+'px;width:'+width*s+'px;height:'+(i.type==='bar'?1:8)*s+'px;font-size:'+s*7.7+'px';
+  el.style.cssText='left:'+i.x*s+'px;top:'+i.y*s+'px;width:'+width*s+'px;height:'+itemHeight(i)*s+'px;font-size:'+s*7.7+'px';
   el.onpointerdown=e=>{e.preventDefault();save();index=j;side=i.side;drag={ox:e.clientX,oy:e.clientY,x:i.x,y:i.y,s};draw()};
   screen.append(el)
  });
@@ -192,13 +232,17 @@ function draw(){
 }
 for(const [type,title] of Object.entries(types)){
  const b=document.createElement('button');b.className='btn';b.textContent='+ '+title;b.id='add-'+type;
- b.onclick=()=>{save();index=items.push({type,x:6,y:10+(items.length*14)%(h-22),side,value:'Hello'})-1;draw()};
+ b.onclick=()=>place({type, value:'Hello'}, side, true);
  $('tools').append(b)
 }
 window.onpointermove=e=>{if(!drag||!curr())return;curr().x=drag.x+(e.clientX-drag.ox)/drag.s;curr().y=drag.y+(e.clientY-drag.oy)/drag.s;draw()};
 window.onpointerup=window.onpointercancel=()=>drag=null;
 window.onkeydown=e=>{if(e.target.matches('input,select')||!curr()||!e.key.startsWith('Arrow'))return;e.preventDefault();save();const n=e.key.slice(5);curr()[['Left','Right'].includes(n)?'x':'y']+=['Left','Up'].includes(n)?-1:1;draw()};
-for(const [j,id] of ['L','R'].entries())$(id).onclick=()=>{save();side=j;if(curr())curr().side=j;draw()};
+for (const [half,id] of ['L','R'].entries()) $(id).onclick=()=>{
+ if (side === half) return;
+ if (curr()) place(curr(), half, false);
+ else { side = half; draw(); }
+};
 $('undo').onclick=()=>{[items,index,side]=JSON.parse(history.pop());draw()};
 $('remove').onclick=()=>{save();items.splice(index,1);index=-1;drag=null;draw()};
 for(const id of ['x','y','text'])$(id).oninput=()=>{save();if(id==='text')curr().value=$(id).value.replace(/[^a-zA-Z0-9 .!_-]/g,'');else curr()[id]=+$(id).value;draw()};
