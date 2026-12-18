@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "id": "horizon_status_right",
+  "name": "Horizon Status Right",
+  "tagline": "Keebart Horizon with the live status on the right half",
+  "description": "Keebart Horizon with the halves swapped. The right OLED shows the active layer, modifiers, locks and last key, and the left OLED shows the moonlit mountain scene. Made for boards whose only screen is on the right half.",
+  "displays": {
+    "oled_64x128": {
+      "entry": "oled/preset.c",
+      "boards": [
+        "corne_choc_pro",
+        "sofle_choc_pro"
+      ]
+    }
+  },
+  "author": {
+    "name": "krzysztofgoworek",
+    "github": "https://github.com/krzysztofgoworek"
+  }
+}
