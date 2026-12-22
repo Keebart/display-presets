@@ -58,7 +58,11 @@
     .prizes > :nth-child(2) > * { color: var(--amber); }
     section { scroll-margin-top: 20px; }
     #boards, #enter { margin-top: 56px; }
-    #schedule { margin: 14px 0 0; color: var(--ice); }
+    #schedule { margin-top: 22px; font-size: 14px; }
+    #schedule dl { display: inline-grid; grid-template-columns: auto 1fr; gap: 5px 16px; text-align: left; margin: 0; }
+    #schedule dt { color: var(--ice); font-weight: 600; }
+    #schedule dd { margin: 0; color: #e8f4ff; font-variant-numeric: tabular-nums; }
+    #schedule p { font-size: 13px; margin-top: 6px; }
     .board-header { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
     .board-header > div { flex: 1 1 470px; }
     #account { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
@@ -168,7 +172,14 @@
             <a class="btn primary" href="designer.html">Start designing ↗</a>
             <a class="btn" id="board-link" href="#boards">Leaderboards ↓</a>
           </div>
-          <p id="schedule" hidden></p>
+          <div id="schedule" hidden>
+            <dl>
+              <dt>Submissions</dt><dd id="submission-dates"></dd>
+              <dt>Voting</dt><dd id="voting-dates"></dd>
+              <dt>Results</dt><dd id="results-date"></dd>
+            </dl>
+            <p>All dates inclusive · Berlin time (CET)</p>
+          </div>
         </div>
         <div class="devices" aria-label="Example screen artwork">
           <figure>

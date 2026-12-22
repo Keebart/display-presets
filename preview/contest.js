@@ -6,7 +6,7 @@ const displays = { sharp_mip: "Sharp MiP", oled: "OLED" };
 const el = id => document.getElementById(id);
 const euros = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", minimumFractionDigits: 0 });
 const dates = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short",
+  day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Berlin",
 });
 
 function node(tag, text, className) {
@@ -32,6 +32,29 @@ function renderPrizes(amounts) {
   [pool, ...amounts].forEach((value, i) => { values[i].textContent = euros.format(value); });
 }
 
+// A month-long submission window exceeds the browser's maximum timer delay.
+function refreshAt(boundary) {
+  const remaining = boundary - Date.now();
+  if (remaining <= 0) return;
+  const maxDelay = 2147483647;
+  setTimeout(() => {
+    if (Date.now() >= boundary) location.reload();
+    else refreshAt(boundary);
+  }, Math.min(remaining + 1000, maxDelay));
+}
+
+function renderSchedule(schedule, phase) {
+  const { opens, voting, closes } = schedule;
+  // The API boundaries are exclusive end dates at Berlin midnight.
+  const range = (start, end) => dates.formatRange(new Date(start), new Date(Date.parse(end) - 1));
+  el("submission-dates").textContent = range(opens, voting);
+  el("voting-dates").textContent = range(voting, closes);
+  el("results-date").textContent = dates.format(new Date(closes));
+  el("schedule").hidden = false;
+  const next = { preview: opens, submissions: voting, voting: closes }[phase];
+  if (next) refreshAt(Date.parse(next));
+}
+
 function renderStatus({ phase, login, ready, schedule }) {
   const voting = phase === "voting";
   const status = { submissions: "Submissions open", voting: "Voting open", results: "Final results" }[phase];
@@ -39,15 +62,7 @@ function renderStatus({ phase, login, ready, schedule }) {
     el("phase").textContent = status;
     el("phase").hidden = false;
   }
-  const next = { preview: "opens", submissions: "voting", voting: "closes" }[phase];
-  if (schedule && next) {
-    const date = new Date(schedule[next]);
-    const label = { opens: "Submissions open", voting: "Submissions close and voting starts", closes: "Voting closes" }[next];
-    el("schedule").textContent = label + " " + dates.format(date);
-    el("schedule").hidden = false;
-    const wait = date - Date.now();
-    if (wait > 0 && wait < 2147483647) setTimeout(() => location.reload(), wait + 1000);
-  }
+  if (schedule) renderSchedule(schedule, phase);
   if (phase === "submissions") {
     el("submit-link").hidden = false;
   } else if (voting || phase === "results") {
