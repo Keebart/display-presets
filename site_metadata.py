@@ -21,6 +21,12 @@ PAGES = {
         "indicators, then export code or share a PNG, WebP or GIF.",
         "Keebart display designer with a selected key label beside a Sharp MiP lighthouse.",
     ),
+    "contest": (
+        "Winter Display Contest · Sharp MiP & OLED | Keebart",
+        "Create an open-source split keyboard display. Community votes decide who wins "
+        "€350 in Keebart coupons on each of the Sharp MiP and OLED leaderboards.",
+        "Keebart Horizon showing a moonlit mountain on OLED and a lighthouse on Sharp MiP.",
+    ),
     "guide": (
         "How to Create a Keyboard Display Preset | Keebart",
         "Create and submit a display preset for a Keebart Corne, Sofle or Piantor. "
@@ -37,7 +43,8 @@ def with_metadata(html, tool, path, preset=None):
         title = f"{preset['name']} | Keebart Display Simulator"
         description = preset["description"]
     url = BASE + path
-    image = BASE + f"og-{tool}.jpg"
+    card = "simulator" if tool == "contest" else tool
+    image = BASE + f"og-{card}.jpg"
     publisher = {"@type": "Organization", "name": "Keebart", "url": "https://www.keebart.com/"}
     website = {"@type": "WebSite", "@id": BASE + "#website", "name": SITE, "url": BASE}
     entity = {
@@ -48,7 +55,9 @@ def with_metadata(html, tool, path, preset=None):
         "image": image,
         "publisher": publisher,
     }
-    if tool == "guide":
+    if tool == "contest":
+        entity["@type"] = "WebPage"
+    elif tool == "guide":
         entity.update({"@type": "TechArticle", "headline": title, "author": publisher})
     else:
         entity.update(
@@ -97,7 +106,7 @@ def with_metadata(html, tool, path, preset=None):
 
 
 def write_assets(folder, paths):
-    for tool in PAGES:
+    for tool in ("simulator", "designer", "guide"):
         file = f"og-{tool}.jpg"
         shutil.copyfile(Path(__file__).parent / "preview/social" / file, folder / file)
     sitemap = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")

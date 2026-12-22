@@ -38,6 +38,13 @@ def page_html(name: str = "index.html") -> str:
     folder = ROOT / "preview"
     theme = (folder / "theme.css").read_text(encoding="utf-8")
     page = (folder / name).read_text(encoding="utf-8")
+    # Keep the storefront's original PNGs available in standalone previews too.
+    for filename in ("apple-touch-icon.png", "favicon-32x32.png"):
+        image = base64.b64encode((folder / filename).read_bytes()).decode("ascii")
+        page = page.replace(f'"{filename}"', f'"data:image/png;base64,{image}"')
+    if "<!--contest-banner-->" in page:
+        banner = (folder / "contest-banner.html").read_text(encoding="utf-8")
+        page = page.replace("<!--contest-banner-->", banner.strip())
     if name == "designer.html":
         fonts = {}
         for display, header in (("oled", "oled_canvas.h"), ("sharp_mip", "mip_canvas.h")):
@@ -47,7 +54,10 @@ def page_html(name: str = "index.html") -> str:
                 raise ValueError(f"Unexpected font in {header}")
             fonts[display] = glyphs
         page = page.replace("/* SDK fonts */ {}", json.dumps(fonts))
-    if name != "guide.html":
+    if name == "contest.html":
+        script = (folder / "contest.js").read_text(encoding="utf-8")
+        page = page.replace('<script src="contest.js"></script>', f"<script>\n{script}</script>")
+    if name in ("index.html", "designer.html"):
         exports = (folder / "export.js").read_text(encoding="utf-8")
         page = page.replace('<script src="export.js"></script>', f"<script>\n{exports}</script>")
     return page.replace('<link rel="stylesheet" href="theme.css">', f"<style>\n{theme}</style>")
@@ -724,7 +734,8 @@ def build_wasm_preview(
         (pages_dir / "index.html").write_text(static_html, encoding="utf-8")
         (pages_dir / wasm_name).write_bytes(wasm_bytes)
         (pages_dir / "designer.html").write_text(page_html("designer.html"), encoding="utf-8")
-        (pages_dir / "guide.html").write_text(page_html("guide.html"), encoding="utf-8")
+        for name in ("guide.html", "contest.html"):
+            (pages_dir / name).write_text(page_html(name), encoding="utf-8")
         print(f"Wrote static {display} preview site: {pages_dir}/ (wasm={len(wasm_bytes)} bytes)")
 
 
@@ -772,7 +783,7 @@ def serve_live(
 
         def do_GET(self) -> None:
             parsed = urllib.parse.urlparse(self.path)
-            if parsed.path in ("/guide.html", "/designer.html"):
+            if parsed.path in ("/guide.html", "/designer.html", "/contest.html"):
                 self._send(200, page_html(parsed.path[1:]).encode(), "text/html; charset=utf-8")
                 return
             if parsed.path in ("/", "/index.html"):

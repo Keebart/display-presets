@@ -171,7 +171,7 @@ def site(folder, names, firmware=None):
         file.write_text(page)
     (folder / "index.html").write_bytes((folder / (names[0] + ".html")).read_bytes())
     paths = [link["path"] for link in links]
-    for tool in ("designer", "guide"):
+    for tool in ("designer", "guide", "contest"):
         path = tool + ".html"
         paths.append(path)
         page = site_metadata.with_metadata(preview.page_html(path), tool, path)

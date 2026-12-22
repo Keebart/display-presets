@@ -60,6 +60,8 @@ Export each screen type separately. If your design supports just one type, remov
 
 ### Submit a pull request
 
+**[Winter Display Contest](https://displays.keebart.com/contest.html)** — Submit from your own GitHub account during the entry period. Include “Winter contest” and Sharp MiP, OLED or both in the title. Include an open-source license in the preset folder and attach an image or animation for each display type to the pull request. One preset can compete on both boards in a single pull request.
+
 Check typing, layer changes, held modifiers, long labels and idle screens. For wireless displays, also check low battery and connection loss.
 
 Choose **Export preview** in the designer or simulator. For custom code, use the local simulator running your design. Pick **PNG** for the current view, or **WebP** or **GIF** for a 2.4-second loop. Both halves appear together. Turn off **Simulate typing** to show just the animation. Preview the result, then download it.
@@ -77,7 +79,7 @@ git push -u origin add-my-design
 2. Set the base to `Keebart/display-presets` on `main`. Select your fork and `add-my-design` as the head branch.
 3. Choose **Create pull request**. Drag the PNG or animation into the pull request description, list supported keyboards and explain any third-party credits and redistribution permissions.
 
-GitHub Actions checks the preview and builds the supported firmware variants. Follow the checks on your pull request. Push fixes to the same branch to update the submission.
+A maintainer may need to approve the workflow for first-time contributors. GitHub Actions checks the preview and builds the supported firmware variants. Follow the checks on your pull request. Push fixes to the same branch to update the submission.
 
 Studio generates its gallery previews from the renderer. Attached images are for review only.
 
