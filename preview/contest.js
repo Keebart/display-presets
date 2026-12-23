@@ -214,6 +214,104 @@ function renderBallot(container, display, inputs, maxChoices) {
   container.append(controls);
 }
 
+const motion = matchMedia("(prefers-reduced-motion: reduce)");
+let paused = motion.matches;
+const players = new Map();
+const visibility = window.IntersectionObserver && new IntersectionObserver(changes => {
+  for (const change of changes) {
+    const player = players.get(change.target);
+    if (!player) continue;
+    player.visible = change.isIntersecting;
+    player.update();
+  }
+});
+
+function refreshPlayers() {
+  const button = el("preview-toggle");
+  button.hidden = !players.size;
+  button.textContent = paused ? "Play previews" : "Pause previews";
+  button.classList.toggle("paused", paused);
+  for (const player of players.values()) player.update();
+}
+
+el("preview-toggle").onclick = () => {
+  paused = !paused;
+  refreshPlayers();
+};
+motion.addEventListener?.("change", () => {
+  paused = motion.matches;
+  refreshPlayers();
+});
+document.addEventListener("visibilitychange", refreshPlayers);
+
+function previewPair(id, display) {
+  const pair = node("span", "", "pair");
+  pair.setAttribute("aria-hidden", "true");
+  const contexts = Array.from({ length: 2 }, () => {
+    const canvas = node("canvas");
+    canvas.width = display === "sharp_mip" ? 68 : 64;
+    canvas.height = display === "sharp_mip" ? 160 : 128;
+    pair.append(canvas);
+    return canvas.getContext("2d", { alpha: false });
+  });
+  let worker, timer, watchdog, drawn = false;
+  function stop() {
+    clearTimeout(timer);
+    clearTimeout(watchdog);
+    worker?.terminate();
+    worker = null;
+  }
+  function failed() {
+    stop();
+    players.delete(pair);
+    visibility?.unobserve(pair);
+    pair.classList.add("unavailable");
+    pair.textContent = "Preview unavailable";
+    el("preview-toggle").hidden = !players.size;
+  }
+  function frame() {
+    watchdog = setTimeout(failed, 10000);
+    worker.postMessage({ id, display });
+  }
+  const player = {
+    visible: false,
+    update() {
+      if (!this.visible || document.hidden) return stop();
+      if (paused && drawn) return clearTimeout(timer);
+      if (worker) {
+        if (!watchdog) {
+          clearTimeout(timer);
+          frame();
+        }
+        return;
+      }
+      try {
+        worker = new Worker("previews/player.js");
+        worker.onerror = failed;
+        worker.onmessage = ({ data }) => {
+          clearTimeout(watchdog);
+          watchdog = null;
+          if (!data) return failed();
+          if (!paused || !drawn) {
+            contexts.forEach((ctx, i) => ctx.putImageData(data[i], 0, 0));
+            drawn = true;
+          }
+          if (!paused) timer = setTimeout(frame, 100);
+        };
+        frame();
+      } catch {
+        failed();
+      }
+    },
+  };
+  if (!visibility || !window.Worker || contexts.includes(null)) failed();
+  else {
+    players.set(pair, player);
+    visibility.observe(pair);
+  }
+  return pair;
+}
+
 function renderBoard({ display, entries, choices }, { phase, login, maxChoices }) {
   const container = el(display).querySelector(".results");
   container.replaceChildren();
@@ -232,19 +330,22 @@ function renderBoard({ display, entries, choices }, { phase, login, maxChoices }
   const inputs = [];
   for (const entry of entries) {
     const row = node("li");
-    const info = node("div");
-    const preview = link(entry.name + " ↗", encodeURIComponent(entry.id) + ".html?display=" + display);
+    const preview = link("", encodeURIComponent(entry.id) + ".html?display=" + display);
+    preview.className = "entry-link";
     preview.target = "_blank";
     preview.rel = "noopener";
-    info.append(preview, node("small", "@" + entry.login));
-    if (phase === "results") row.append(node("span", "#" + entry.rank, "rank"));
-    row.append(info);
+    const info = node("span", "", "entry-info");
+    if (phase === "results") info.append(node("span", "#" + entry.rank, "rank"));
+    info.append(node("strong", entry.name, "entry-name"), node("small", "@" + entry.login),
+      node("span", "Open simulator", "open-simulator"));
+    preview.append(previewPair(entry.id, display), info);
+    row.append(preview);
+    const actions = node("div", "", "entry-actions");
     if (phase === "results") {
-      const score = node("strong", entry.votes + (entry.votes === 1 ? " vote" : " votes"));
-      if (entry.cents) score.append(node("small", euros.format(entry.cents / 100) + " coupon"));
-      row.append(score);
+      actions.append(node("strong", entry.votes + (entry.votes === 1 ? " vote" : " votes")));
+      if (entry.cents) actions.append(node("span", euros.format(entry.cents / 100) + " coupon", "award"));
     } else if (phase === "voting" && login) {
-      if (entry.own) row.append(node("small", "Your entry"));
+      if (entry.own) actions.append(node("small", "Your entry"));
       else {
         const label = node("label");
         const input = node("input");
@@ -254,9 +355,10 @@ function renderBoard({ display, entries, choices }, { phase, login, maxChoices }
         input.setAttribute("aria-label", "Vote for " + entry.name + " on " + displays[display]);
         inputs.push(input);
         label.append(input, "Vote");
-        row.append(label);
+        actions.append(label);
       }
     }
+    if (actions.childElementCount) row.append(actions);
     list.append(row);
   }
   container.append(list);
@@ -276,6 +378,7 @@ async function loadContest() {
     renderPrizes(contest.couponEuros);
     renderStatus(contest);
     for (const board of contest.boards) renderBoard(board, contest);
+    refreshPlayers();
     if (contest.phase === "submissions" || contest.phase === "voting") await loadParticipants(contest);
   } catch (error) {
     console.error("Unable to load display contest", error);

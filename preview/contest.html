@@ -56,7 +56,7 @@
     .prizes span { color: var(--soft); font-size: 14px; }
     .prizes .rank { font-size: 12px; }
     .prizes > :nth-child(2) > * { color: var(--amber); }
-    section { scroll-margin-top: 20px; }
+    section, #leaderboards { scroll-margin-top: 20px; }
     #boards, #enter { margin-top: 56px; }
     #schedule { margin-top: 22px; font-size: 14px; }
     #schedule dl { display: inline-grid; grid-template-columns: auto 1fr; gap: 5px 16px; text-align: left; margin: 0; }
@@ -95,13 +95,42 @@
     .empty p { margin-bottom: 10px; font-size: 15px; }
     .empty a { font-weight: 500; }
     ol { list-style: none; padding: 0; }
-    .entries li { display: flex; align-items: center; gap: 12px; padding: 16px 0; margin-top: 12px; border-top: 1px solid var(--border-strong); }
-    .entries li div { margin-right: auto; overflow-wrap: anywhere; min-width: 0; }
-    .entries small { display: block; margin-top: 5px; color: var(--soft); font-size: 14px; }
-    .entries strong, .entries label { flex: none; }
-    .entries label { display: flex; align-items: center; gap: 6px; cursor: pointer; min-height: 44px; }
-    input { accent-color: var(--tint); width: 19px; height: 19px; }
-    .ballot { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+    #preview-toggle { min-height: 42px; padding: 9px 14px; background: transparent; color: #d3e2f5; }
+    #preview-toggle::before { content: ""; width: 4px; height: 12px; border-inline: 3px solid currentColor; box-sizing: content-box; }
+    #preview-toggle.paused::before { width: 0; height: 0; border: 7px solid transparent; border-right: 0; border-left: 11px solid currentColor; }
+    #preview-toggle:hover { background: #162840; color: var(--ice); }
+    .grid > article { min-width: 0; }
+    .entries { margin-top: 20px; }
+    .entries li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 20px 0; border-top: 1px solid #2a405a; }
+    .entries li:last-child { padding-bottom: 0; }
+    .entry-link { display: grid; grid-template-columns: clamp(182px, 44%, 218px) minmax(0, 1fr); align-items: center; gap: clamp(14px, 2vw, 26px); text-decoration: none; border-radius: 12px; }
+    .entry-link:focus-visible { outline: 2px solid var(--ice); outline-offset: 5px; }
+    .pair {
+      display: flex; justify-content: center; align-items: center; gap: 18px; height: 202px; padding: 12px;
+      border: 1px solid #243955; border-radius: 12px;
+      background: radial-gradient(ellipse at 50% 40%, #1d3853, transparent 73%), #091525;
+    }
+    #oled .pair { background: radial-gradient(ellipse at 50% 40%, #273449, transparent 73%), #0a1322; }
+    .pair canvas { display: block; height: auto; image-rendering: pixelated; border-radius: 2px;
+      background: #172539; box-shadow: 0 0 0 4px #060e19, 0 0 0 5px #51627a, 0 6px 12px 3px #010813b3; }
+    .pair.unavailable { color: var(--soft); text-align: center; font-size: 14px; }
+    .entry-info { min-width: 0; overflow-wrap: anywhere; }
+    .entry-name { display: block; font-size: 24px; letter-spacing: -.025em; line-height: 1.15; }
+    .entries small { display: block; margin-top: 5px; color: var(--soft); font-size: 15px; }
+    .open-simulator { display: inline-flex; gap: 6px; margin-top: 22px; color: var(--ice); font-size: 15px; font-weight: 500; }
+    .open-simulator::after { content: "↗"; }
+    .entry-link:hover .pair { border-color: #6094b6; }
+    .entry-link:hover .open-simulator { text-decoration: underline; }
+    .entries .rank { display: inline-block; margin-bottom: 10px; color: var(--amber); font-size: 15px; }
+    .entry-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .entry-actions small { margin: 0; }
+    .entry-actions .award { color: var(--amber); font-weight: 500; }
+    .entries label { display: flex; justify-content: center; align-items: center; gap: 8px; cursor: pointer; min-height: 44px; width: 100%;
+      background: #142740; border: 1px solid #334d6b; border-radius: 9px; font-weight: 500; }
+    .entries label:has(:checked) { background: #193950; border-color: var(--ice); color: var(--ice); }
+    .entries label:has(:disabled) { opacity: .6; cursor: default; }
+    input { accent-color: var(--ice); width: 18px; height: 18px; margin: 0; }
+    .ballot { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 20px; }
     .ballot p { font-size: 14px; }
     #enter ol { grid-template-columns: repeat(3,1fr); gap: 36px; }
     #submit-link, #register-link { margin-top: 14px; }
@@ -146,7 +175,15 @@
       .pool b { display: block; }
       .board-title { gap: 10px; }
       .board-title h3 { font-size: 22px; }
-      .entries li { gap: 8px; }
+      .entry-link { grid-template-columns: clamp(172px, 49%, 208px) minmax(0, 1fr); }
+      .entry-name { font-size: 21px; }
+      .open-simulator, .entries small { font-size: 14px; }
+      .pair { padding: 8px; height: 194px; gap: 16px; }
+    }
+    @media (max-width: 365px) {
+      .entry-link { grid-template-columns: 1fr; text-align: center; }
+      .pair { gap: 20px; }
+      .open-simulator { margin-top: 10px; }
     }
   </style>
 </head>
@@ -259,9 +296,10 @@
         </article>
         <div class="board-header">
           <div>
-            <h2>Community leaderboards</h2>
+            <h2 id="leaderboards">Community leaderboards</h2>
             <p id="voting-info">Choose up to three designs per display type with your GitHub account. Results appear when voting closes.</p>
           </div>
+          <button type="button" class="btn" id="preview-toggle" hidden>Pause previews</button>
           <form id="account" method="post" hidden></form>
         </div>
         <p id="login-error" role="alert" hidden></p>

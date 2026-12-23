@@ -78,6 +78,9 @@ jobs:
           mkdir pages
           install -m 644 site/*.html site/robots.txt site/sitemap.xml pages/
           install -m 644 site/og-simulator.jpg site/og-designer.jpg site/og-guide.jpg site/og-contest.jpg pages/
+          mkdir pages/previews
+          install -m 644 site/previews/player.js pages/previews/
+          find site/previews -maxdepth 1 -type f -name '*.wasm' -exec install -m 644 {} pages/previews/ \;
           python3 contest_entries.py pages
       - if: needs.catalog.outputs.revision != ''
         env:
