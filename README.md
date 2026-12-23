@@ -85,7 +85,9 @@ A maintainer may need to approve the workflow for first-time contributors. GitHu
 
 Studio generates its gallery previews from the renderer. Attached images are for review only.
 
-**What happens after review?** Merged designs appear in the [public simulator](https://displays.keebart.com/) after the site rebuilds. Installation in Studio requires a separate compatible firmware build and signed catalog from Keebart. Keep the folder ID stable for future updates.
+**What happens after review?** Merged designs appear in the [public simulator](https://displays.keebart.com/) after the site rebuilds. For an eligible Winter contest entry, the same deployment adds the design to its [contest board or boards](https://displays.keebart.com/contest.html#boards). Keep the contest title and stay registered through voting. We list one design per creator on each board. A fix to an existing design keeps the original creator.
+
+Studio distribution requires a separate Keebart review of the exact source revision. Once approved, the design is built for compatible keyboards and listed in Studio’s Community tab through a signed catalog. Each new Studio release rebuilds approved designs. Keep the folder ID stable for future updates.
 
 ## Drawing directly in C
 
@@ -102,7 +104,7 @@ Read the two `*_preset.h` headers for the state fields and flags. Use the SDK he
 
 Run `python3 gallery.py site` with Clang and wasm-ld to build a standalone simulator for every design. Open `site/index.html`. Set `WASM_CC` to the Clang path if required. The visual designer and regular simulator also work through the local preview server.
 
-GitHub Actions builds the supported variants in independent checkouts for pull requests and manual builds. Only merged designs appear in the public simulator. The site contains no installable firmware. The workflow accepts exact public firmware commit IDs for reproducible rebuilds. Wired boards use one application for both halves. Wireless boards use the direct left, right and dongle-mode left peripheral. Halves without screens use standard firmware. Use the browser-preview artifact to inspect your design before trying it on a keyboard.
+GitHub Actions builds the supported variants in independent checkouts for pull requests and manual builds. Only merged designs appear in the public simulator. The simulator build contains no installable firmware. The site separately mirrors verified, signed Studio releases. The workflow accepts exact public firmware commit IDs for reproducible rebuilds. Wired boards use one application for both halves. Wireless boards use the direct left, right and dongle-mode left peripheral. Halves without screens use standard firmware. Use the browser-preview artifact to inspect your design before trying it on a keyboard.
 
 For a local firmware build use a disposable firmware checkout with the appropriate toolchain. These commands build a wired Corne and a wireless Corne left half.
 
