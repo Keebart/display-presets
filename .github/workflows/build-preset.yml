@@ -5,8 +5,13 @@ on:
     - cron: "17,47 * * * *"
   push:
     branches: [main]
+    paths-ignore: [.github/workflows/build-preset.yml]
   workflow_dispatch:
     inputs:
+      catalog_only:
+        description: Publish the latest signed Studio catalog without building firmware
+        type: boolean
+        default: false
       qmk_ref:
         description: Reviewed QMK revision
         default: feature/keebart-studio-layer-rgb
@@ -17,7 +22,9 @@ permissions:
   contents: read
 jobs:
   catalog:
-    if: github.event_name == 'push' || github.event_name == 'schedule'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'schedule' || inputs.catalog_only)
     runs-on: ubuntu-latest
     outputs:
       revision: ${{ steps.version.outputs.revision }}
@@ -29,14 +36,15 @@ jobs:
         run: |
           refs=$(git ls-remote https://github.com/Keebart/keebart-studio-releases.git refs/heads/display-catalog)
           revision=$(awk '{print $1}' <<<"$refs")
+          [[ "$revision" =~ ^[0-9a-f]{40}$ ]] || exit 1
           echo "revision=$revision" >> "$GITHUB_OUTPUT"
-          if [[ "$EVENT" == push ]] || [[ -n "$revision" && "$revision" != "$(curl -fsSL --retry 2 https://displays.keebart.com/catalog-revision.txt)" ]]; then
+          if [[ "$EVENT" != schedule ]] || [[ "$revision" != "$(curl -fsSL --retry 2 https://displays.keebart.com/catalog-revision.txt)" ]]; then
             echo "deploy=true" >> "$GITHUB_OUTPUT"
           fi
   preview:
     needs: catalog
     if: >-
-      !cancelled() && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' ||
+      !cancelled() && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && !inputs.catalog_only) ||
       (needs.catalog.result == 'success' && needs.catalog.outputs.deploy == 'true'))
     permissions:
       contents: read
@@ -115,7 +123,7 @@ jobs:
     needs: preview
     # Keep Horizon available for PR checks and explicit build runs.
     if: >-
-      !cancelled() && needs.preview.result == 'success' && github.event_name != 'schedule' &&
+      !cancelled() && needs.preview.result == 'success' && github.event_name != 'schedule' && !inputs.catalog_only &&
       (github.event_name != 'push' || needs.preview.outputs.contributions == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 35
