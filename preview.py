@@ -42,9 +42,10 @@ def page_html(name: str = "index.html") -> str:
     for filename in ("apple-touch-icon.png", "favicon-32x32.png"):
         image = base64.b64encode((folder / filename).read_bytes()).decode("ascii")
         page = page.replace(f'"{filename}"', f'"data:image/png;base64,{image}"')
-    if "<!--contest-banner-->" in page:
-        banner = (folder / "contest-banner.html").read_text(encoding="utf-8")
-        page = page.replace("<!--contest-banner-->", banner.strip())
+    for partial in ("contest-banner", "discord-link"):
+        marker = f"<!--{partial}-->"
+        if marker in page:
+            page = page.replace(marker, (folder / f"{partial}.html").read_text(encoding="utf-8").strip())
     if name == "designer.html":
         fonts = {}
         for display, header in (("oled", "oled_canvas.h"), ("sharp_mip", "mip_canvas.h")):
