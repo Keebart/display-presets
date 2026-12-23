@@ -64,8 +64,12 @@ function renderStatus({ phase, login, ready, schedule }) {
   }
   if (schedule) renderSchedule(schedule, phase);
   if (phase === "submissions") {
-    el("submit-link").hidden = false;
+    el("board-link").textContent = "Join contest ↓";
+    el("participants").hidden = false;
+    el("participant-actions").append(el("account"));
+    el("participants").prepend(el("login-error"));
   } else if (voting || phase === "results") {
+    el("registration-step").textContent = "Registration has closed. Creators had to join the public list before opening their contest pull requests.";
     el("submission").textContent = "Submissions have closed. Explore the community presets and their source on GitHub.";
     el("board-link").textContent = voting ? "Vote now ↓" : "See results ↓";
   }
@@ -90,6 +94,82 @@ function renderStatus({ phase, login, ready, schedule }) {
   const button = node("button", login ? "Sign out" : "Sign in with GitHub", login ? "btn" : "btn primary");
   button.type = "submit";
   account.append(button);
+}
+
+async function loadParticipants({ login, phase, ready }) {
+  const section = el("participants");
+  const list = el("participant-list");
+  const button = el("membership");
+  const status = el("participant-status");
+  const voting = phase === "voting";
+  if (voting) {
+    el("boards").append(section);
+    el("participant-info").textContent = "Registration has closed. Creators must stay on the public list through voting.";
+  }
+
+  async function update(method) {
+    button.disabled = true;
+    el("submit-link").hidden = true;
+    el("register-link").hidden = true;
+    status.classList.remove("error");
+    try {
+      const response = await fetch(api + "/participants", {
+        method, credentials: "include", cache: "no-store",
+        headers: method === "GET" ? {} : { "X-Contest-Login": login },
+      });
+      if (response.status === 401 || response.status === 409) {
+        status.classList.add("error");
+        status.textContent = response.status === 401
+          ? "Your GitHub session changed. Refresh the page to sign in again."
+          : "Registration has closed. Refresh the page for the latest contest status.";
+        return;
+      }
+      if (!response.ok) throw new Error("Participant request failed (" + response.status + ")");
+      const { participants, joined } = await response.json();
+      section.hidden = voting && participants.length === 0;
+      el("participant-count").textContent = String(participants.length);
+      el("participant-count").hidden = false;
+      list.replaceChildren();
+      for (const handle of participants) {
+        const row = node("li");
+        row.append(link("@" + handle, "https://github.com/" + encodeURIComponent(handle)));
+        list.append(row);
+      }
+      list.hidden = participants.length === 0;
+      button.hidden = !login || (voting && !joined);
+      button.textContent = joined ? "Withdraw" : "Join contest";
+      button.classList.toggle("primary", !joined);
+      button.onclick = () => {
+        if (joined && !confirm("Leave the public list and withdraw all your contest entries? Rejoining won’t restore earlier submissions.")) return;
+        update(joined ? "DELETE" : "PUT");
+      };
+      if (!voting) {
+        const registered = Boolean(login && joined);
+        el("submit-link").hidden = !registered;
+        el("register-link").hidden = registered;
+        el("board-link").textContent = registered ? "How to enter ↓" : "Join contest ↓";
+        el("board-link").href = registered ? "#enter" : "#boards";
+        if (login) el("join-info").textContent = registered
+          ? "You’re registered. Open your pull request with this account and stay on the list through voting."
+          : "Join this public list before submitting a design. Your GitHub username will appear here.";
+      }
+      if (method === "DELETE") {
+        location.reload();
+        return;
+      }
+      if (method === "PUT") status.replaceChildren(link("Submit your design ↓", "#submission"));
+      else if (!ready && !voting) status.textContent = "GitHub sign-in is temporarily unavailable.";
+      else if (!participants.length) status.textContent = "Be the first to join!";
+      else status.textContent = "";
+    } catch (error) {
+      console.error("Could not load or update contest participants", error);
+      status.classList.add("error");
+      status.textContent = "Couldn’t confirm the participant list. Please refresh to try again.";
+    } finally {
+      button.disabled = false;
+    }
+  }
+  await update("GET");
 }
 
 function renderBallot(container, display, inputs, maxChoices) {
@@ -196,6 +276,7 @@ async function loadContest() {
     renderPrizes(contest.couponEuros);
     renderStatus(contest);
     for (const board of contest.boards) renderBoard(board, contest);
+    if (contest.phase === "submissions" || contest.phase === "voting") await loadParticipants(contest);
   } catch (error) {
     console.error("Unable to load display contest", error);
     el("notice").hidden = false;

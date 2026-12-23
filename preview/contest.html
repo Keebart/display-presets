@@ -69,6 +69,17 @@
     #account strong { overflow-wrap: anywhere; }
     #account .btn { min-height: 44px; }
     #account .btn:not(.primary) { padding: 8px 14px; }
+    #participants { margin-bottom: 42px; background: linear-gradient(110deg, #10243d, #101d30); }
+    #participants h2 { display: flex; align-items: center; gap: 12px; font-size: 28px; }
+    #participant-count { padding: 4px 10px; font-size: 17px; letter-spacing: 0; color: var(--ice); background: #193753; border-radius: 20px; }
+    #participant-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    #participant-list { display: flex; gap: 10px; flex-wrap: wrap; padding: 0; list-style: none; margin: 20px 0 0; max-height: 230px; overflow-y: auto; }
+    #participant-list li { min-width: 0; overflow-wrap: anywhere; }
+    #participant-list a { display: block; padding: 8px 12px; font-weight: 500; border-radius: 8px; background: #0b1628; text-decoration: none; }
+    #participant-list a:hover { text-decoration: underline; }
+    #participant-status:not(:empty) { margin-top: 16px; }
+    #participant-status.error { color: var(--amber); }
+    #boards > .grid + #participants { margin: 32px 0 0; }
     #login-error { color: var(--amber); margin-top: 12px; }
     #notice { margin-top: 14px; }
     #notice { color: var(--amber); }
@@ -93,7 +104,7 @@
     .ballot { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
     .ballot p { font-size: 14px; }
     #enter ol { grid-template-columns: repeat(3,1fr); gap: 36px; }
-    #submit-link { margin-top: 14px; }
+    #submit-link, #register-link { margin-top: 14px; }
     .step { display: block; color: var(--ice); margin-bottom: 14px; }
     #rules { margin-top: 40px; }
     details { border-top: 1px solid var(--border); padding: 18px 0; }
@@ -127,6 +138,8 @@
       figcaption { margin-top: 14px; font-size: 11px; }
       .btn { font-size: 14px; padding: 11px 12px; }
       .actions { gap: 8px; }
+      #participant-actions, #participant-actions #account, #participant-actions .primary { width: 100%; }
+      #participant-actions #account { justify-content: space-between; }
       .prizes b { font-size: 19px; }
       article { padding: 16px; }
       .pool { text-align: right; }
@@ -167,7 +180,7 @@
         <div>
           <p id="phase" hidden></p>
           <h1 id="title"><span>Winter</span><br>Display Contest</h1>
-          <p class="intro">Design an open-source preset for a split keyboard. The community decides who wins <strong id="total">€700</strong> in Keebart coupons.</p>
+          <p class="intro">Design an open-source display preset in your browser. No keyboard required. The community decides who wins <strong id="total">€700</strong> in Keebart coupons.</p>
           <div class="actions">
             <a class="btn primary" href="designer.html">Start designing ↗</a>
             <a class="btn" id="board-link" href="#boards">Leaderboards ↓</a>
@@ -230,6 +243,19 @@
       </section>
       <p role="status" id="notice" hidden></p>
       <section id="boards">
+        <article id="participants" aria-labelledby="participants-title" hidden>
+          <div class="board-header">
+            <div>
+              <h2 id="participants-title">Participants <span id="participant-count" hidden></span></h2>
+              <p id="participant-info"><span id="join-info">Sign in and join this public list before opening a contest pull request. Your GitHub username will appear here.</span> <a href="#enter">How to enter</a></p>
+            </div>
+            <section id="participant-actions" aria-label="Contest registration">
+              <button id="membership" type="button" class="btn primary" hidden>Join contest</button>
+            </section>
+          </div>
+          <p role="status" id="participant-status"></p>
+          <ul id="participant-list" aria-label="GitHub participants" hidden></ul>
+        </article>
         <div class="board-header">
           <div>
             <h2>Community leaderboards</h2>
@@ -263,34 +289,40 @@
       </section>
       <section id="enter">
         <h2>How to enter</h2>
-        <p>Try it in your browser. You don’t need a keyboard or a purchase to take part.</p>
+        <p>No keyboard, display or purchase required. Join the public participant list before submitting a design. Only voting? Just sign in with GitHub.</p>
         <ol class="grid">
           <li>
-            <span class="step">01 / Design</span>
-            <h3>Pick your screen</h3>
-            <p>Start in the <a href="designer.html">visual designer</a> or write your own renderer in C. If you know nice!view, you’ll recognize the 68 × 160 Sharp MiP canvas.</p>
+            <span class="step">01 / Register</span>
+            <h3>Join the contest</h3>
+            <p id="registration-step">Sign in with GitHub and select <a href="#boards">Join contest</a>. Check that your username appears on the public list. Use this same account for your pull request.</p>
           </li>
           <li>
-            <span class="step">02 / Simulate</span>
+            <span class="step">02 / Design</span>
             <h3>Try both halves</h3>
-            <p>Show us what happens when you type or switch layers. Follow the <a href="guide.html">creator guide</a> to run your preset locally and export a screenshot or animation.</p>
+            <p>Use the <a href="designer.html">visual designer</a> or write your preset in C for OLED or Sharp MiP (the same 68 × 160 canvas as nice!view). Follow the <a href="guide.html">creator guide</a> to simulate typing and export a preview of both halves.</p>
           </li>
           <li>
             <span class="step">03 / Submit</span>
             <h3>Submit on GitHub</h3>
-            <p id="submission">Every entry needs a <a href="guide.html#submit">GitHub pull request</a> from your account. Include “Winter contest” and your display type in the title. Attach a screenshot or animation for each display.</p>
+            <p id="submission">After joining, open a <a href="guide.html#submit">pull request</a> with “Winter contest” and the display type in the title. Include an open-source license and attach a preview for each display.</p>
+            <a class="btn primary" id="register-link" href="#boards" hidden>Join to submit ↑</a>
             <a class="btn primary" id="submit-link" href="https://github.com/Keebart/display-presets/compare" target="_blank" rel="noopener" hidden>Open a pull request ↗</a>
           </li>
         </ol>
       </section>
       <section id="rules" aria-label="Contest rules">
         <details>
+          <summary>Who needs to join the public list?</summary>
+          <p>Every creator must join before opening a contest pull request and stay on the list through voting. We store your GitHub ID and username and show your username here until voting ends. Voters don’t need to join.</p>
+          <p>If you opened a pull request before joining, join first and open a new one during submissions. Leaving the list withdraws your entries from both leaderboards. It doesn’t delete your GitHub work or change votes you’ve cast.</p>
+        </details>
+        <details>
           <summary>Can I enter both categories?</summary>
           <p>Yes. Submit one original preset per category. A preset that supports both screens can compete on both leaderboards. Include an open-source license, credit any borrowed work and make sure you can redistribute it. We check that submissions build and meet the <a href="guide.html">technical requirements</a> before listing them.</p>
         </details>
         <details>
           <summary>How does my entry get on the leaderboard?</summary>
-          <p>Submit your source and open-source license to <a href="https://github.com/Keebart/display-presets">Keebart/display-presets</a>. We check the build and review your pull request. Once it’s merged, we add eligible designs to the matching leaderboard or boards. You can follow the review and send fixes through that same pull request.</p>
+          <p>After joining, submit your source and open-source license to <a href="https://github.com/Keebart/display-presets">Keebart/display-presets</a>. We check your registration, the build and your pull request. Once it’s merged, we add eligible designs to the matching leaderboard or boards. You can follow the review and send fixes through that same pull request.</p>
         </details>
         <details>
           <summary>How does voting work?</summary>

@@ -60,7 +60,9 @@ Export each screen type separately. If your design supports just one type, remov
 
 ### Submit a pull request
 
-**[Winter Display Contest](https://displays.keebart.com/contest.html)** — Submit from your own GitHub account during the entry period. Include “Winter contest” and Sharp MiP, OLED or both in the title. Include an open-source license in the preset folder and attach an image or animation for each display type to the pull request. One preset can compete on both boards in a single pull request.
+**[Winter Display Contest](https://displays.keebart.com/contest.html#boards)** — Sign in with GitHub and choose **Join contest** before opening a contest pull request. Your username must appear on the public participant list through voting. Use the same account to submit during the entry period. A pull request opened before registration cannot qualify. Regular contributions and voting don’t require public registration.
+
+Include “Winter contest” and Sharp MiP, OLED or both in the title. Include an open-source license in the preset folder and attach an image or animation for each display type to the pull request. One preset can compete on both boards in a single pull request.
 
 Check typing, layer changes, held modifiers, long labels and idle screens. For wireless displays, also check low battery and connection loss.
 
