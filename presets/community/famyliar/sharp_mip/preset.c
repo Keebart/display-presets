@@ -1235,11 +1235,11 @@ void ksm_preset_render_right(uint8_t fb[KSM_FB_BYTES], const ksm_state_t *s) {
     ksm_format_u8(wpm, s->wpm, "");
     fm_t g = {fb, 16};
     const char *plate = sleep > 500 ? "ASLEEP" : wpm;
-    if (dying) {
+    if (!s->peripheral_connected) {
+        plate = "LOST"; /* The corner battery still blinks when it is low */
+    } else if (dying) {
         ksm_format_u8(low + 4, s->peripheral_battery, "%");
         if (!s->wpm || s->now_ms % 3000u < 1500u) plate = low;
-    } else if (!s->peripheral_connected) {
-        plate = "LOST";
     } else if (plugged && s->now_ms - plug_at < 2500u) {
         plate = s->peripheral_battery == 100 ? "FULL" : "CHARGING";
     }
@@ -1248,7 +1248,7 @@ void ksm_preset_render_right(uint8_t fb[KSM_FB_BYTES], const ksm_state_t *s) {
         /* Nothing left but two eyes in the dark */
         c.lids = blink < 200u ? 4 : 0;
         c.since = 60000u;
-        if (dying) fm_dying(&g, &c);
+        if (dying && s->peripheral_connected) fm_dying(&g, &c);
         else fm_eyes(&g, &c);
     } else {
         bool hat = s->locks & (KSM_LOCK_CAPS | KSM_LOCK_CAPS_WORD);
