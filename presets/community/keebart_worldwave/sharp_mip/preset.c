@@ -2565,7 +2565,7 @@ static inline int ww_font7_text(ww_font7_px_t px, void *to, int x, int y, const 
  * nebula stands still, novas go off by themselves, and some objects in the sky get their names. */
 #define EGG_MODS (KSM_MOD_SHIFT | KSM_MOD_CTRL | KSM_MOD_ALT | KSM_MOD_GUI)
 /* BEGIN reserved: text. Copyright (c) 2026 Worldwave. Not under the MIT License, see NOTICE.md. */
-#define EGG_LAYER "DROPS IN THE OCEAN  RIPPLES TRANSFORM THE WATERS  FOR ETERNITY" /* in place of the layer name */
+#define EGG_LAYER "DROPS IN THE OCEAN  RIPPLES TRANSFORM THE WATER  FOR ETERNITY" /* in place of the layer name */
 /* END reserved */
 #define EGG_KEY "WORLDWAVE.MUSIC" /* in place of the last key */
 #define EGG_LAYER_SPEED 30   /* pixels per second */
