@@ -174,6 +174,10 @@ static void draw_profiles(uint8_t fb[KSM_FB_BYTES], const ksm_state_t *s) {
 }
 
 
+static char upper(char c) {
+    return (c >= 'a' && c <= 'z') ? (char)(c - 'a' + 'A') : c;
+}
+
 /* Left column x 0-44: a 32x32 black square with the first layer letter in white (y 47-78).
  * Below it (y 80-159) the layer name, max 5 chars, rotated 90 deg counter-clockwise.
  * Name chars: 15x28 before rotation (5x7 font, 3x wide, 4x tall), 1 px gaps.
@@ -182,7 +186,7 @@ static void draw_layer_rotated(uint8_t fb[KSM_FB_BYTES], const char *name) {
     char txt[6];
     int n = 0;
     while (n < 5 && name[n]) {
-        txt[n] = name[n];
+        txt[n] = upper(name[n]);
         n++;
     }
     txt[n] = '\0';
@@ -232,28 +236,32 @@ static void draw_mod(uint8_t fb[KSM_FB_BYTES], int x, int y, uint8_t active, con
 }
 
 /* Layer list (y 70-157): 8 rows of 11 px showing slots 0-7, or 8-15 when one of
- * those is active. Active slot: black outline box and its name. Other slots show only the slot number, because the state has no other names.
- * Name longer than 9 chars shows first 6 chars plus "...".
+ * those is active. Active slot: black fill, white text. The state only carries the
+ * active layer's name, so names are kept in RAM as layers are visited (lost on
+ * reboot). Name longer than 9 chars shows first 6 chars plus "...".
  */
-static void draw_layer_list(uint8_t fb[KSM_FB_BYTES], uint8_t active, const char *name) {
-    char shown[10];
+static char layer_names[16][10];
+
+static void remember_name(char shown[10], const char *name) {
     int n = 0;
     while (n < 9 && name[n]) {
         n++;
     }
+    int keep = name[n] ? 6 : n;
+    for (int i = 0; i < keep; i++) {
+        shown[i] = upper(name[i]);
+    }
     if (name[n]) {
-        for (int i = 0; i < 6; i++) {
-            shown[i] = name[i];
-        }
-        shown[6] = '.';
-        shown[7] = '.';
-        shown[8] = '.';
-        shown[9] = '\0';
-    } else {
-        for (int i = 0; i < n; i++) {
-            shown[i] = name[i];
-        }
-        shown[n] = '\0';
+        shown[keep++] = '.';
+        shown[keep++] = '.';
+        shown[keep++] = '.';
+    }
+    shown[keep] = '\0';
+}
+
+static void draw_layer_list(uint8_t fb[KSM_FB_BYTES], uint8_t active, const char *name) {
+    if (active < 16) {
+        remember_name(layer_names[active], name);
     }
     int first = (active >= 8 && active < 16) ? 8 : 0;
     /* The 8-15 page moves the name 2 px right so two digits don't touch a 9-char name */
@@ -263,13 +271,15 @@ static void draw_layer_list(uint8_t fb[KSM_FB_BYTES], uint8_t active, const char
         int y = 70 + i * 11;
         int layer = first + i;
         char slot[2] = {(char)('0' + layer % 10), '\0'};
+        uint8_t on = 1;
         if (layer == active) {
-            ksm_rect(fb, 0, y, (int)KSM_WIDTH, 11, 1);
-            draw_text(fb, name_x, y + 2, 1, shown, 1);
+            ksm_fill_rect(fb, 0, y, (int)KSM_WIDTH, 11, 1);
+            on = 0;
         }
-        draw_text(fb, num_x, y + 2, 1, slot, 1);
+        draw_text(fb, name_x, y + 2, 1, layer_names[layer], on);
+        draw_text(fb, num_x, y + 2, 1, slot, on);
         if (layer >= 10) {
-            draw_text(fb, 1, y + 2, 1, "1", 1);
+            draw_text(fb, 1, y + 2, 1, "1", on);
         }
     }
 }

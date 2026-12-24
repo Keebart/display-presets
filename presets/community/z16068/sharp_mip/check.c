@@ -46,6 +46,21 @@ int main(void) {
     /* Only the active row is boxed */
     for (int i = 0; i < 7; i++)
         assert(lit_count(a, 0, 70 + i * 11, 68, 71 + i * 11) < 68);
+    /* A visited layer keeps its name after switching away */
+    s.layer = 14;
+    strcpy(s.layer_name, "MEDIA");
+    ksm_preset_render_right(a, &s);
+    assert(lit_count(a, 14, 149, 67, 156) > 0);
+    /* Layer names are drawn in uppercase on both halves */
+    strcpy(s.layer_name, "Media");
+    ksm_preset_render_left(a, &s);
+    ksm_preset_render_right(c, &s);
+    static uint8_t d[KSM_FB_BYTES];
+    strcpy(s.layer_name, "MEDIA");
+    ksm_preset_render_left(d, &s);
+    assert(memcmp(a, d, KSM_FB_BYTES) == 0);
+    ksm_preset_render_right(d, &s);
+    assert(memcmp(c, d, KSM_FB_BYTES) == 0);
     puts("z16068 checks ok");
     return 0;
 }
