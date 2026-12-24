@@ -1,0 +1,28 @@
+{
+  "schema": 2,
+  "id": "frog_pond",
+  "name": "frog_pond",
+  "tagline": "Live keyboard status, from the mountains to the coast",
+  "description": "See your active layer, modifiers and last key on the left. On the right, enjoy a moonlit mountain scene on OLED or a coastal lighthouse on Sharp MiP.",
+  "displays": {
+    "oled_64x128": {
+      "entry": "oled/preset.c",
+      "boards": [
+        "corne_choc_pro",
+        "sofle_choc_pro"
+      ]
+    },
+    "sharp_mip_68x160": {
+      "entry": "sharp_mip/preset.c",
+      "boards": [
+        "corne_choc_pro_bt",
+        "sofle_choc_pro_bt",
+        "piantor_pro_bt"
+      ]
+    }
+  },
+  "author": {
+    "name": "Keebart",
+    "github": "https://github.com/Keebart"
+  }
+}
