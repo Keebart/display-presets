@@ -2,15 +2,15 @@
 
 Everything in this folder is under the [MIT License](LICENSE), except the two parts below.
 
-## Reserved: the Worldwave symbol and typefaces
+## Reserved: symbol, typefaces and text by Worldwave
 
 Copyright (c) 2026 Worldwave. All rights reserved, except for the permission given here.
 
-**What this covers:** the shapes of the Worldwave symbol and of the Worldwave typefaces, including Worldwave Pixel 2027. In `sharp_mip/preset.c` this is the data between the marks `BEGIN reserved artwork` and `END reserved artwork`, and the pictures of the symbol and the letters that the design draws from it. The code that draws them is under the MIT License.
+**What this covers:** the shapes of the Worldwave symbol and of the Worldwave typefaces, including Worldwave Pixel 2027, and text written by Worldwave. In `sharp_mip/preset.c` this is everything between the marks `BEGIN reserved` and `END reserved`, and what the design draws from it. The code that draws them is under the MIT License.
 
-**What everyone may do:** copy, compile, run, host, show and distribute this artwork as part of this preset. This applies in source and compiled form, worldwide, free of charge and without a time limit. It includes Keebart's repository and its forks, the simulator, the contest, Keebart Studio, keyboard firmware, and previews and screenshots of them. Keebart and contributors may fix and adapt the rest of the preset, and convert the artwork as far as that is technically necessary, as long as it looks the same.
+**What everyone may do:** copy, compile, run, host, show and distribute these works as part of this preset. This applies in source and compiled form, worldwide, free of charge and without a time limit. It includes Keebart's repository and its forks, the simulator, the contest, Keebart Studio, keyboard firmware, and previews and screenshots of them. Keebart and contributors may fix and adapt the rest of the preset, and convert the reserved works as far as that is technically necessary, as long as they look and read the same.
 
-**What needs written permission from Worldwave:** using the artwork outside this preset, in other works or in a changed form.
+**What needs written permission from Worldwave:** using the reserved works outside this preset, in other works or in a changed form.
 
 **Name and marks:** nothing in this folder, the MIT License included, gives the right to use the Worldwave name, symbol or typefaces as a trademark, or to present other work as Worldwave's or as approved by Worldwave.
 
