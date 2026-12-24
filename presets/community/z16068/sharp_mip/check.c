@@ -1,4 +1,4 @@
-/* Host check: gcc -std=c11 -Wall -Wextra -Werror -I ../../../../../sdk check.c && ./a.out (run from this folder) */
+/* Host check: gcc -std=c11 -Wall -Wextra -Werror -I ../../../../sdk check.c && ./a.out (run from this folder) */
 #include "preset.c"
 #include <assert.h>
 #include <stdio.h>
@@ -36,6 +36,16 @@ int main(void) {
     strcpy(s.layer_name, "ABCDEFGH...");
     ksm_preset_render_right(c, &s);
     assert(memcmp(a, c, KSM_FB_BYTES) == 0);
+    /* Layer 15: the list pages to 8-15 and boxes the last row (y 147-157) */
+    strcpy(s.layer_name, "FUNCTIONS");
+    s.layer = 15;
+    ksm_preset_render_right(a, &s);
+    assert(lit_count(a, 0, 147, 68, 148) == 68);
+    assert(lit_count(a, 0, 157, 68, 158) == 68);
+    assert(lit_count(a, 14, 149, 67, 156) > 0);
+    /* Only the active row is boxed */
+    for (int i = 0; i < 7; i++)
+        assert(lit_count(a, 0, 70 + i * 11, 68, 71 + i * 11) < 68);
     puts("z16068 checks ok");
     return 0;
 }

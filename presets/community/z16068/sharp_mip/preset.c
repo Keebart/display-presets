@@ -7,6 +7,7 @@
  *   Bolt: Font Awesome (U+F0E7). USB and Bluetooth: text "U" and "B".
  *   Link: text symbol, "L" linked and "X" disconnected (5x7 font at 2x).
  *   Modifiers: Material Design set (U+F0636, U+F0634, U+F0635, U+F0633), 11x11.
+ * Icon credits and licenses: ../CREDITS.md
  */
 #include "mip_canvas.h"
 
@@ -230,8 +231,8 @@ static void draw_mod(uint8_t fb[KSM_FB_BYTES], int x, int y, uint8_t active, con
     }
 }
 
-/* Layer list (y 70-157): slots 0-7, 11 px rows. Active slot: black outline box and
- * its name. Other slots show only the slot number, because the state has no other names.
+/* Layer list (y 70-157): 8 rows of 11 px showing slots 0-7, or 8-15 when one of
+ * those is active. Active slot: black outline box and its name. Other slots show only the slot number, because the state has no other names.
  * Name longer than 9 chars shows first 6 chars plus "...".
  */
 static void draw_layer_list(uint8_t fb[KSM_FB_BYTES], uint8_t active, const char *name) {
@@ -254,14 +255,22 @@ static void draw_layer_list(uint8_t fb[KSM_FB_BYTES], uint8_t active, const char
         }
         shown[n] = '\0';
     }
+    int first = (active >= 8 && active < 16) ? 8 : 0;
+    /* The 8-15 page moves the name 2 px right so two digits don't touch a 9-char name */
+    int num_x = first ? 6 : 4; /* units digit */
+    int name_x = first ? 14 : 12;
     for (int i = 0; i < 8; i++) {
         int y = 70 + i * 11;
-        char slot[2] = {(char)('0' + i), '\0'};
-        if (i == active) {
+        int layer = first + i;
+        char slot[2] = {(char)('0' + layer % 10), '\0'};
+        if (layer == active) {
             ksm_rect(fb, 0, y, (int)KSM_WIDTH, 11, 1);
-            draw_text(fb, 12, y + 2, 1, shown, 1);
+            draw_text(fb, name_x, y + 2, 1, shown, 1);
         }
-        draw_text(fb, 4, y + 2, 1, slot, 1);
+        draw_text(fb, num_x, y + 2, 1, slot, 1);
+        if (layer >= 10) {
+            draw_text(fb, 1, y + 2, 1, "1", 1);
+        }
     }
 }
 
