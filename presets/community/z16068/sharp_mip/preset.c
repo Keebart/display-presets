@@ -238,7 +238,7 @@ static void draw_mod(uint8_t fb[KSM_FB_BYTES], int x, int y, uint8_t active, con
 /* Layer list (y 70-157): 8 rows of 11 px showing slots 0-7, or 8-15 when one of
  * those is active. Active slot: black fill, white text. The state only carries the
  * active layer's name, so names are kept in RAM as layers are visited (lost on
- * reboot). Name longer than 9 chars shows first 6 chars plus "...".
+ * reboot). Names are not saved while the transport is KSM_TRANSPORT_NONE, because the firmware then reports SYNCING or OFFLINE. Name longer than 9 chars shows first 6 chars plus "...".
  */
 static char layer_names[16][10];
 
@@ -259,8 +259,8 @@ static void remember_name(char shown[10], const char *name) {
     shown[keep] = '\0';
 }
 
-static void draw_layer_list(uint8_t fb[KSM_FB_BYTES], uint8_t active, const char *name) {
-    if (active < 16) {
+static void draw_layer_list(uint8_t fb[KSM_FB_BYTES], uint8_t active, const char *name, uint8_t remember) {
+    if (active < 16 && remember) {
         remember_name(layer_names[active], name);
     }
     int first = (active >= 8 && active < 16) ? 8 : 0;
@@ -354,5 +354,5 @@ void ksm_preset_render_right(uint8_t fb[KSM_FB_BYTES], const ksm_state_t *s) {
     draw_mod(fb, 18, 50, (s->mods & KSM_MOD_CTRL) != 0, ICON_CTRL);
     draw_mod(fb, 35, 50, (s->mods & KSM_MOD_ALT) != 0, ICON_ALT);
     draw_mod(fb, 52, 50, (s->mods & KSM_MOD_GUI) != 0, ICON_GUI);
-    draw_layer_list(fb, s->layer, s->layer_name);
+    draw_layer_list(fb, s->layer, s->layer_name, s->transport != KSM_TRANSPORT_NONE);
 }

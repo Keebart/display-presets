@@ -61,6 +61,13 @@ int main(void) {
     assert(memcmp(a, d, KSM_FB_BYTES) == 0);
     ksm_preset_render_right(d, &s);
     assert(memcmp(c, d, KSM_FB_BYTES) == 0);
+    /* Disconnected: SYNCING must not replace the saved name of layer 0 */
+    s.layer = 0; s.transport = KSM_TRANSPORT_BLE; strcpy(s.layer_name, "BASE");
+    ksm_preset_render_right(a, &s);
+    s.layer = 1; s.transport = KSM_TRANSPORT_NONE; strcpy(s.layer_name, "SYNCING");
+    ksm_preset_render_right(a, &s);
+    assert(strcmp(layer_names[0], "BASE") == 0);
+    assert(strcmp(layer_names[1], "SYNCING") != 0);
     puts("z16068 checks ok");
     return 0;
 }
