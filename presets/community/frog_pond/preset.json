@@ -2,8 +2,8 @@
   "schema": 2,
   "id": "frog_pond",
   "name": "frog_pond",
-  "tagline": "Live keyboard status, from the mountains to the coast",
-  "description": "See your active layer, modifiers and last key on the left. On the right, enjoy a moonlit mountain scene on OLED or a coastal lighthouse on Sharp MiP.",
+  "tagline": "A chatty frog that keeps you posted from the pond",
+  "description": "Left: a lily pad for each of your five Bluetooth profiles, with the frog on the active one, plus held modifiers. Right: your frog chats while you type, with layer name, last key and WPM. Sharp MiP only.",
   "displays": {
     "sharp_mip_68x160": {
       "entry": "sharp_mip/preset.c",
