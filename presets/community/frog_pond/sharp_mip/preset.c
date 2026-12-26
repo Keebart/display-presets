@@ -1,3 +1,4 @@
+// Animation: balanced
 /* Frog Pond: five lilypads, one per Bluetooth profile. The frog sits on the
  * selected one: up and chatting when connected, hiding in the water when not.
  */
@@ -219,6 +220,82 @@ static const uint8_t BIG_PEEK_MASK_BITS[] = {
     0x78, 0x3f, 0xff, 0xfe, 0x0e, 0x00, 0x00, 0x00, 0x00, 0x07, 0xff, 0xc0, 0x00, 0x00};
 static const sprite_t BIG_PEEK_MASK = {64, 21, BIG_PEEK_MASK_BITS};
 
+static const uint8_t FLOWER_BITS[] = {
+    0x00, 0x80, 0x00, 0x01, 0x40, 0x00, 0x19, 0x4c, 0x00, 0x16, 0x34, 0x00, 0xd2, 0x25,
+    0x80, 0xb2, 0xa6, 0x80, 0x49, 0xc9, 0x00, 0x25, 0xd2, 0x00, 0x1f, 0xfc, 0x00};
+static const sprite_t FLOWER = {17, 9, FLOWER_BITS};
+
+static const uint8_t FLOWER_MASK_BITS[] = {
+    0x00, 0x80, 0x00, 0x01, 0xc0, 0x00, 0x19, 0xcc, 0x00, 0x1f, 0xfc, 0x00, 0xdf, 0xfd,
+    0x80, 0xff, 0xff, 0x80, 0x7f, 0xff, 0x00, 0x3f, 0xfe, 0x00, 0x1f, 0xfc, 0x00};
+static const sprite_t FLOWER_MASK = {17, 9, FLOWER_MASK_BITS};
+
+static const uint8_t BUD_BITS[] = {
+    0x08, 0x00, 0x1c, 0x00, 0x36, 0x00, 0x6b, 0x00, 0x5d, 0x00, 0x5d, 0x00, 0x3e, 0x00,
+    0x9c, 0x80, 0x7f, 0x00};
+static const sprite_t BUD = {9, 9, BUD_BITS};
+
+static const uint8_t BUD_MASK_BITS[] = {
+    0x08, 0x00, 0x1c, 0x00, 0x3e, 0x00, 0x7f, 0x00, 0x7f, 0x00, 0x7f, 0x00, 0x3e, 0x00,
+    0x9c, 0x80, 0x7f, 0x00};
+static const sprite_t BUD_MASK = {9, 9, BUD_MASK_BITS};
+
+static const uint8_t FROG_SIT_MASK_BITS[] = {
+    0x00, 0x38, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x78, 0x03, 0xe0, 0x3e, 0x00, 0x00,
+    0x00, 0x78, 0x0f, 0xf0, 0x7f, 0x00, 0x00, 0x00, 0xf8, 0x0f, 0xff, 0xff, 0x80, 0x00,
+    0x00, 0xf8, 0x1f, 0xff, 0xff, 0x80, 0x00, 0x00, 0xf8, 0x1f, 0xff, 0xff, 0x80, 0x00,
+    0x00, 0xf8, 0x1f, 0xff, 0xff, 0x80, 0x00, 0x00, 0xf0, 0x1f, 0xff, 0xff, 0xc0, 0x00,
+    0x00, 0x60, 0x3f, 0xff, 0xff, 0xe0, 0x00, 0x00, 0x20, 0x3f, 0xff, 0xff, 0xe0, 0x00,
+    0x30, 0x20, 0x7f, 0xff, 0xff, 0xf0, 0x00, 0x38, 0x20, 0x7f, 0xff, 0xff, 0xf0, 0x00,
+    0x38, 0x40, 0x7f, 0xff, 0xff, 0xf0, 0x00, 0x1c, 0x40, 0x3f, 0xff, 0xff, 0xe0, 0x00,
+    0x1c, 0x40, 0x1f, 0xff, 0xff, 0xc0, 0x00, 0x1c, 0x40, 0x0f, 0xff, 0xff, 0x80, 0x00,
+    0x0c, 0x40, 0x3f, 0xff, 0xff, 0x00, 0x00, 0x04, 0x58, 0x7f, 0xff, 0xfe, 0x70, 0x00,
+    0x06, 0x58, 0xff, 0xff, 0xfe, 0xf8, 0x00, 0x02, 0x71, 0xff, 0xff, 0xff, 0xf8, 0x00,
+    0x02, 0x71, 0xff, 0xff, 0xff, 0xf8, 0x00, 0x02, 0x61, 0xff, 0xff, 0xff, 0xf8, 0x00,
+    0x02, 0xf0, 0xff, 0xff, 0xff, 0xf8, 0x00, 0x03, 0xff, 0xff, 0xff, 0xff, 0xff, 0xc0,
+    0x1f, 0xff, 0xff, 0xff, 0xff, 0xff, 0xf0, 0x1f, 0xff, 0xff, 0xff, 0xff, 0xff, 0xf8,
+    0x3f, 0xff, 0xff, 0xff, 0xff, 0xff, 0xfc, 0x7f, 0xff, 0xff, 0xff, 0xff, 0xff, 0xfc,
+    0xef, 0xff, 0xff, 0xff, 0xff, 0xff, 0xf8, 0xcf, 0xff, 0xff, 0xff, 0xff, 0xff, 0xf0,
+    0xc7, 0xff, 0xff, 0xff, 0xff, 0xff, 0x80, 0xe3, 0xff, 0xff, 0xff, 0xff, 0xf0, 0x00,
+    0x78, 0x0f, 0xff, 0xff, 0xff, 0x00, 0x70, 0x1c, 0x07, 0xff, 0xff, 0xff, 0x0f, 0xc0,
+    0x03, 0xf0, 0x1f, 0xff, 0xfc, 0x1e, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x01, 0xe0, 0x00, 0x00, 0x00, 0x00};
+static const sprite_t FROG_SIT_MASK = {54, 37, FROG_SIT_MASK_BITS};
+
+static const uint8_t FROG_TALK_MASK_BITS[] = {
+    0x00, 0x38, 0x03, 0xe0, 0x7e, 0x01, 0xc0, 0x00, 0x78, 0x0f, 0xf8, 0xff, 0x81, 0xc0,
+    0x00, 0x78, 0x1f, 0xf9, 0xff, 0x83, 0x80, 0x00, 0xf8, 0x1f, 0xff, 0xff, 0xc3, 0x80,
+    0x00, 0xf8, 0x1f, 0xff, 0xff, 0xc3, 0x0c, 0x00, 0xf8, 0x1f, 0xff, 0xff, 0xc3, 0x1c,
+    0x00, 0xf8, 0x3f, 0xff, 0xff, 0xc6, 0x3c, 0x00, 0xf0, 0x7f, 0xff, 0xff, 0xe0, 0x78,
+    0x00, 0x60, 0x7f, 0xff, 0xff, 0xf0, 0x00, 0x00, 0x20, 0x7f, 0xff, 0xff, 0xf0, 0x00,
+    0x30, 0x20, 0x7f, 0xff, 0xff, 0xf0, 0x00, 0x38, 0x20, 0x7f, 0xff, 0xff, 0xe0, 0x00,
+    0x38, 0x40, 0x1f, 0xff, 0xff, 0xc0, 0x00, 0x1c, 0x40, 0x1f, 0xff, 0xff, 0x98, 0x00,
+    0x1c, 0x40, 0x1f, 0xff, 0xff, 0xc0, 0x00, 0x1c, 0x40, 0x0f, 0xff, 0xff, 0x80, 0x00,
+    0x0c, 0x40, 0x3f, 0xff, 0xff, 0x00, 0x00, 0x04, 0x58, 0x7f, 0xff, 0xfe, 0x70, 0x00,
+    0x06, 0x58, 0xff, 0xff, 0xfe, 0xf8, 0x00, 0x02, 0x71, 0xff, 0xff, 0xff, 0xf8, 0x00,
+    0x02, 0x71, 0xff, 0xff, 0xff, 0xf8, 0x00, 0x02, 0x61, 0xff, 0xff, 0xff, 0xf8, 0x00,
+    0x02, 0xf0, 0xff, 0xff, 0xff, 0xf8, 0x00, 0x03, 0xff, 0xff, 0xff, 0xff, 0xff, 0xc0,
+    0x1f, 0xff, 0xff, 0xff, 0xff, 0xff, 0xf0, 0x1f, 0xff, 0xff, 0xff, 0xff, 0xff, 0xf8,
+    0x3f, 0xff, 0xff, 0xff, 0xff, 0xff, 0xfc, 0x7f, 0xff, 0xff, 0xff, 0xff, 0xff, 0xfc,
+    0xef, 0xff, 0xff, 0xff, 0xff, 0xff, 0xf8, 0xcf, 0xff, 0xff, 0xff, 0xff, 0xff, 0xf0,
+    0xc7, 0xff, 0xff, 0xff, 0xff, 0xff, 0x80, 0xe3, 0xff, 0xff, 0xff, 0xff, 0xf0, 0x00,
+    0x78, 0x0f, 0xff, 0xff, 0xff, 0x00, 0x70, 0x1c, 0x07, 0xff, 0xff, 0xff, 0x0f, 0xc0,
+    0x03, 0xf0, 0x1f, 0xff, 0xfc, 0x1e, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x01, 0xe0, 0x00, 0x00, 0x00, 0x00};
+static const sprite_t FROG_TALK_MASK = {54, 37, FROG_TALK_MASK_BITS};
+
+static const uint8_t FROG_PEEK_MASK_BITS[] = {
+    0x00, 0x00, 0x0f, 0x03, 0xc0, 0x00, 0x00, 0x00, 0x00, 0x1f, 0x87, 0xe0, 0x00, 0x00,
+    0x00, 0x00, 0x3f, 0xff, 0xf0, 0x00, 0x00, 0x00, 0x00, 0x3f, 0xff, 0xf0, 0x00, 0x00,
+    0x00, 0x00, 0x3f, 0xff, 0xf0, 0x00, 0x00, 0x00, 0x00, 0x7f, 0xff, 0xf8, 0x0e, 0x00,
+    0x00, 0x39, 0xff, 0xff, 0xfe, 0x30, 0x00, 0x00, 0xc3, 0xff, 0xff, 0xff, 0x03, 0x00,
+    0x03, 0x0f, 0xff, 0xff, 0xff, 0xe0, 0xc0, 0x20, 0x7f, 0xff, 0xff, 0xff, 0xfc, 0x18,
+    0x03, 0xff, 0xff, 0xff, 0xff, 0xff, 0x0c, 0xc7, 0xff, 0xff, 0xff, 0xff, 0xff, 0x00,
+    0x23, 0xff, 0xff, 0xff, 0xff, 0xfc, 0x30, 0x11, 0xff, 0xff, 0xff, 0xff, 0xf0, 0xe0,
+    0x00, 0x7f, 0xf9, 0xff, 0xff, 0xc3, 0x80, 0x00, 0x03, 0xfb, 0xff, 0xff, 0x0c, 0x00,
+    0x00, 0x00, 0x00, 0xff, 0xf0, 0x00, 0x00};
+static const sprite_t FROG_PEEK_MASK = {54, 17, FROG_PEEK_MASK_BITS};
+
 static void draw(uint8_t *fb, int x, int y, const sprite_t *s) {
     int stride = (s->w + 7) / 8;
     for (int j = 0; j < s->h; j++)
@@ -245,18 +322,37 @@ static void title(uint8_t *fb, int y, const char *s) {
     }
 }
 
-static void battery(uint8_t *fb, int level, bool charging) {
-    char t[8] = "--";
-    if (level <= 100) ksm_format_u8(t, (uint8_t)level, "%");
-    int x = 66 - ksm_text3x5_width(t);
-    ksm_text3x5(fb, x, 3, t, 1);
-    if (charging) ksm_text3x5(fb, x - 5, 3, "+", 1);
+/* Notices key presses: a new last key, or a modifier going down */
+typedef struct {
+    uint32_t key, press_at, burst_at; /* burst_at: when this run of typing began */
+    uint8_t mods;
+    bool ready, pressed;
+} keys_t;
+
+static uint32_t since_press(keys_t *k, const ksm_state_t *s) {
+    uint32_t h = 5381u;
+    for (const char *p = s->last_key; *p; p++) h = h * 33u + (uint8_t)*p;
+    if (!k->ready) {
+        k->ready = true;
+        k->press_at = s->now_ms;
+    } else if ((h != k->key && s->last_key[0]) || (s->mods & ~k->mods)) {
+        if (!k->pressed || s->now_ms - k->press_at > 600u) k->burst_at = s->now_ms;
+        k->pressed = true;
+        k->press_at = s->now_ms;
+    }
+    k->key = h;
+    k->mods = (uint8_t)s->mods;
+    return s->now_ms - k->press_at;
 }
 
-/* A short burst of chatter every few seconds: three mouth openings */
-static bool chatting(uint32_t now) {
-    uint32_t t = now % 4000u;
-    return t < 1500u && t / 250u % 2u == 0u;
+/* The left frog pipes up on his own: in about one of every three 3.5 s slots,
+ * at a different moment and for a different length each time. */
+static bool random_chat(uint32_t now) {
+    uint32_t slot = now / 3500u, t = now % 3500u;
+    uint32_t r = (slot + 7u) * 2654435761u;
+    r ^= r >> 15;
+    uint32_t start = (r >> 8) % 2400u, len = 400u + (r >> 20) % 3u * 300u;
+    return r % 3u == 0u && t >= start && t < start + len && (t - start) / 200u % 2u == 0u;
 }
 
 /* True while frames keep coming. A lone redraw must not freeze mid-word. */
@@ -264,50 +360,6 @@ static bool flowing(uint32_t *last, uint32_t now) {
     bool f = now - *last <= 700u;
     *last = now;
     return f;
-}
-
-void ksm_preset_render_left(uint8_t fb[KSM_FB_BYTES], const ksm_state_t *s) {
-    static uint32_t last;
-    bool live = flowing(&last, s->now_ms);
-    box(fb, 0, 0, 68, 160, 0);
-
-    bool usb = s->transport == KSM_TRANSPORT_USB;
-    bool linked = usb || (s->transport == KSM_TRANSPORT_BLE &&
-                          (s->profiles_connected >> s->active_profile & 1));
-    ksm_text3x5(fb, 2, 3, usb ? "USB" : linked ? "LINKED" : "SEARCH", 1);
-    battery(fb, s->central_battery, s->central_charging);
-    box(fb, 2, 11, 64, 1, 1);
-
-    int y = 13;
-    for (int i = 0; i < 5; i++) {
-        bool bonded = s->profiles_bonded >> i & 1;
-        char num = bonded || i == s->active_profile ? (char)('1' + i) : '-';
-        if (i == s->active_profile) {
-            if (!linked) draw(fb, 7, y + 14 + (live && s->now_ms / 600u % 2u), &FROG_PEEK);
-            else draw(fb, 10, y + 3, live && chatting(s->now_ms) ? &FROG_TALK : &FROG_SIT);
-            box(fb, 1, y + 3, 7, 9, 1); /* selected number, inverted */
-            ksm_glyph3x5(fb, 3, y + 5, num, 0);
-            y += 47;
-        } else {
-            bool right = i & 1;
-            draw(fb, right ? 26 : 6, y + 4, &LILYPAD);
-            ksm_glyph3x5(fb, right ? 14 : 52, y + 7, num, 1);
-            y += 21;
-        }
-    }
-    if (s->locks & (KSM_LOCK_CAPS | KSM_LOCK_CAPS_WORD)) {
-        box(fb, 29, 1, 21, 9, 1);
-        ksm_text3x5(fb, 32, 3, s->locks & KSM_LOCK_CAPS ? "CAPS" : "WORD", 0);
-    }
-    /* Shift, Ctrl, Alt, GUI: a held one turns black */
-    static const uint8_t BIT[4] = {KSM_MOD_SHIFT, KSM_MOD_CTRL, KSM_MOD_ALT, KSM_MOD_GUI};
-    for (int i = 0; i < 4; i++) {
-        int x = 4 + i * 16;
-        bool on = s->mods & BIT[i];
-        box(fb, x, 146, 12, 13, 1);
-        if (!on) box(fb, x + 1, 147, 10, 11, 0);
-        ksm_glyph3x5(fb, x + 4, 150, "SCAG"[i], !on);
-    }
 }
 
 /* ---- The pond: the whole right screen ---- */
@@ -335,6 +387,70 @@ static void reflection(uint8_t *fb, int x, int y, const sprite_t *s, uint32_t no
         for (int i = 0; i < s->w; i++)
             if ((s->bits[row * stride + i / 8] >> (7 - i % 8) & 1) && (i + j / 2) % 3)
                 ksm_px(fb, x + i + wave(now / 160u + (uint32_t)j) / 2, y + j, 1);
+    }
+}
+
+/* A drop of water that holds as much as the battery does */
+static void drop(uint8_t *fb, int x, int level, bool charging, uint32_t now) {
+    static const uint8_t EDGE[10] = {0x08, 0x08, 0x14, 0x14, 0x22, 0x41, 0x41, 0x41, 0x22, 0x1c};
+    int fill = level > 100 ? 0 : (level * 8 + 99) / 100;
+    if (charging) fill = (int)(now / 250u % 9u); /* fills up again and again */
+    for (int j = 0; j < 10; j++) {
+        int l = 0, r = 6;
+        while (!(EDGE[j] >> (6 - l) & 1)) l++;
+        while (!(EDGE[j] >> (6 - r) & 1)) r--;
+        for (int i = l; i <= r; i++)
+            if ((EDGE[j] >> (6 - i) & 1) || j > 8 - fill) ksm_px(fb, x + i, 1 + j, 1);
+    }
+}
+
+/* Wooden sign on the left, battery drop on the right, a water edge below */
+static void header(uint8_t *fb, const char *name, int level, bool charging, uint32_t now) {
+    box(fb, 0, 0, 68, 14, 0);
+    int n = 0;
+    while (n < 8 && name[n]) n++;
+    int w = n * 4 + 7;
+    box(fb, 2, 1, w - 2, 11, 1);
+    box(fb, 1, 2, w, 9, 1);
+    ksm_px(fb, w, 4, 0); /* split ends and wood grain */
+    ksm_px(fb, w - 1, 4, 0);
+    ksm_px(fb, 1, 8, 0);
+    box(fb, 4, 2, 5, 1, 0);
+    box(fb, w - 8, 10, 5, 1, 0);
+    for (int i = 0; i < n; i++) ksm_glyph3x5(fb, 5 + i * 4, 4, name[i], 0);
+
+    char t[8] = "--";
+    if (level <= 100) ksm_format_u8(t, (uint8_t)level, "%");
+    int x = 67 - ksm_text3x5_width(t);
+    ksm_text3x5(fb, x, 4, t, 1);
+    drop(fb, x - 9, level, charging, now);
+
+    for (int i = 0; i < 68; i++) {
+        int y = 13 + wave((uint32_t)i + now / 250u) / 3;
+        ksm_px(fb, i, y, 1);
+        if ((i + (int)(now / 500u)) % 9 < 3) ksm_px(fb, i, y + 2, 1);
+    }
+}
+
+/* A modifier as a small lilypad seen from above. Held: dark, lifted, splashing. */
+static void modpad(uint8_t *fb, int cx, char letter, bool on) {
+    int cy = on ? 152 : 153;
+    for (int y = -6; y <= 6; y++)
+        for (int x = -7; x <= 7; x++) {
+            int d = x * x * 36 + y * y * 49;
+            if (d > 1900) continue;
+            /* a wedge cut out above the letter */
+            int ax = x < 0 ? -x : x;
+            if (y <= -5 && ax <= -y - 4) continue;
+            bool rim = d > 1200 || (y <= -4 && ax <= -y - 3);
+            ksm_px(fb, cx + x, cy + y, on || rim);
+        }
+    ksm_glyph3x5(fb, cx - 1, cy - 1, letter, !on);
+    if (on) { /* splash and a ripple underneath */
+        box(fb, cx - 7, cy - 8, 1, 2, 1);
+        box(fb, cx - 2, cy - 9, 1, 2, 1);
+        box(fb, cx + 6, cy - 8, 1, 2, 1);
+        box(fb, cx - 5, cy + 7, 11, 1, 1);
     }
 }
 
@@ -393,11 +509,73 @@ static void bubble(uint8_t *fb, const char *key) {
     title(fb, k == 2 ? 22 : 26, key);
 }
 
+/* ---- The frog's tricks. Face positions match BIG_SIT drawn at (2, 52). ---- */
+
+static void disc(uint8_t *fb, int cx, int cy, int r, int ink) {
+    for (int y = -r; y <= r; y++)
+        for (int x = -r; x <= r; x++)
+            if (x * x + y * y <= r * r + r) ksm_px(fb, cx + x, cy + y, ink);
+}
+
+/* Fast asleep: shut eyes, a snot bubble that breathes, and rising Zs */
+static void snooze(uint8_t *fb, uint32_t now) {
+    for (int k = 0; k < 2; k++) {
+        int cx = k ? 46 : 31;
+        disc(fb, cx, 59, 4, 1);
+        for (int x = -3; x <= 3; x++) ksm_px(fb, cx + x, 60 - (x * x) / 5, 0);
+    }
+    int r = 2 + (wave(now / 260u) + 3) * 2 / 3;
+    disc(fb, 44 + r, 65 + r / 2, r, 1);
+    disc(fb, 44 + r, 65 + r / 2, r - 1, 0);
+    ksm_px(fb, 43 + r, 64, 1);
+    for (uint32_t i = 0; i < 3u; i++) {
+        int t = (int)((now / 110u + i * 12u) % 36u), z = 3 + t / 12;
+        int x = 50 + t / 4, y = 50 - t * 3 / 4;
+        box(fb, x, y, z, 1, 1);
+        box(fb, x, y + z - 1, z, 1, 1);
+        for (int k = 0; k < z; k++) ksm_px(fb, x + z - 1 - k, y + k, 1);
+    }
+}
+
+/* ---- Talking frames for the right frog, drawn over BIG_SIT ---- */
+
+enum { FACE_SHUT, FACE_HALF, FACE_WIDE };
+
+static void frog_face(uint8_t *fb, int face, int y) {
+    if (face == FACE_WIDE) {
+        stamp(fb, 2, y, &BIG_TALK, &BIG_TALK_MASK);
+        return;
+    }
+    stamp(fb, 2, y, &BIG_SIT, &BIG_SIT_MASK);
+    int dy = y - 52;
+    if (face == FACE_HALF) box(fb, 32, 64 + dy, 14, 5, 1); /* wipe the smile */
+    if (face == FACE_HALF) {
+        box(fb, 34, 65 + dy, 10, 1, 0);
+        box(fb, 35, 66 + dy, 8, 1, 0);
+        box(fb, 37, 67 + dy, 4, 1, 0);
+    }
+}
+
+/* Little notes float up beside him while he chatters */
+static void notes(uint8_t *fb, uint32_t t) {
+    for (uint32_t i = 0; i < 2u; i++) {
+        uint32_t p = (t + i * 500u) % 1000u;
+        if (t + i * 500u < 1000u && i) continue;
+        int x = (i ? 57 : 6) + wave(p / 90u) / 2, y = 49 - (int)p / 40;
+        box(fb, x, y + 4, 3, 2, 1);
+        box(fb, x + 2, y - 1, 1, 6, 1);
+        box(fb, x + 3, y, 2, 1, 1);
+        box(fb, x + 4, y + 1, 1, 2, 1);
+    }
+}
+
 void ksm_preset_render_right(uint8_t fb[KSM_FB_BYTES], const ksm_state_t *s) {
     static uint32_t last, id, key_at;
     static bool typed;
+    static keys_t keys;
     bool live = flowing(&last, s->now_ms);
     uint32_t now = s->now_ms;
+    uint32_t since = since_press(&keys, s);
 
     uint32_t h = 5381u;
     for (const char *p = s->last_key; *p; p++) h = h * 33u + (uint8_t)*p;
@@ -407,14 +585,13 @@ void ksm_preset_render_right(uint8_t fb[KSM_FB_BYTES], const ksm_state_t *s) {
         key_at = now;
     }
     bool fresh = typed && s->last_key[0] && now - key_at < 2000u;
+    /* Four seconds without a key and he nods off */
+    bool asleep = s->peripheral_connected && since > 4000u;
 
     box(fb, 0, 0, 68, 160, 0);
 
-    /* Header */
-    const char *layer = s->layer_name[0] ? s->layer_name : "BASE";
-    for (int i = 0; i < 10 && layer[i]; i++) ksm_glyph3x5(fb, 2 + i * 4, 3, layer[i], 1);
-    battery(fb, s->peripheral_battery, s->peripheral_charging);
-    box(fb, 2, 11, 64, 1, 1);
+    header(fb, s->layer_name[0] ? s->layer_name : "BASE", s->peripheral_battery,
+           s->peripheral_charging, now);
 
     /* Sky: a crescent moon, twinkling stars and a dragonfly */
     for (int y = -6; y <= 6; y++)
@@ -431,13 +608,6 @@ void ksm_preset_render_right(uint8_t fb[KSM_FB_BYTES], const ksm_state_t *s) {
         }
     }
     if (!fresh) dragonfly(fb, 26 + wave(now / 220u) * 4, 40 + wave(now / 130u), now / 120u & 1u);
-
-    /* Fast typing brings rain */
-    if (s->wpm > 80)
-        for (uint32_t i = 0; i < 20u; i++) {
-            int y = 14 + (int)((now / 12u + i * 37u) % 82u);
-            box(fb, 4 + (int)(i * 23u % 61u), y, 1, 3, 1);
-        }
 
     int sway = live ? wave(now / 250u) : 0;
     cattail(fb, 3, 50, 99, sway);
@@ -460,10 +630,20 @@ void ksm_preset_render_right(uint8_t fb[KSM_FB_BYTES], const ksm_state_t *s) {
         reflection(fb, 2, 100, &BIG_PEEK, now);
         stamp(fb, 2, 79, &BIG_PEEK, &BIG_PEEK_MASK);
     } else {
-        bool talk = live && (fresh || s->wpm) && now / 250u % 2u;
+        /* While keys keep coming he works through a chatter cycle. It runs on its
+         * own clock, so fast typing cannot hold the mouth open. */
+        static const uint8_t CYCLE[8] = {FACE_HALF, FACE_WIDE, FACE_HALF, FACE_SHUT,
+                                         FACE_HALF, FACE_WIDE, FACE_SHUT, FACE_SHUT};
+        bool chatter = !asleep && keys.pressed && since < 500u;
+        uint32_t t = now - keys.burst_at, step = t / 140u;
+        int face = chatter ? CYCLE[step % 8u] : FACE_SHUT;
+        int bob = chatter && step % 4u >= 2u; /* the pad bounces with him */
         reflection(fb, 2, 98, &BIG_SIT, now);
-        stamp(fb, 2, 52, talk ? &BIG_TALK : &BIG_SIT, talk ? &BIG_TALK_MASK : &BIG_SIT_MASK);
+        frog_face(fb, face, 52 + bob);
+        if (chatter) notes(fb, t);
     }
+
+    if (asleep) snooze(fb, now);
 
     /* Under water: two fish and rising bubbles */
     int a = (int)(now / 90u % 100u);
@@ -493,4 +673,125 @@ void ksm_preset_render_right(uint8_t fb[KSM_FB_BYTES], const ksm_state_t *s) {
     box(fb, 31 - w / 2, 148, w + 6, 11, 1);
     box(fb, 32 - w / 2, 149, w + 4, 9, 0);
     ksm_text3x5(fb, 34 - w / 2, 151, wpm, 1);
+}
+
+/* ---- Left screen: the pond seen with all five profiles ---- */
+
+/* Draws with a one pixel white edge, so the busy water never swallows a shape */
+static void halo(uint8_t *fb, int x, int y, const sprite_t *s) {
+    int stride = (s->w + 7) / 8;
+    for (int j = 0; j < s->h; j++)
+        for (int i = 0; i < s->w; i++)
+            if (s->bits[j * stride + i / 8] >> (7 - i % 8) & 1) box(fb, x + i - 1, y + j - 1, 3, 3, 0);
+    draw(fb, x, y, s);
+}
+
+/* Profile number on an air bubble. Black: selected. Ring: paired. Dashed: free. */
+static void badge(uint8_t *fb, int cx, int cy, int profile, bool active, bool bonded) {
+    for (int y = -7; y <= 7; y++)
+        for (int x = -7; x <= 7; x++) {
+            int d = x * x + y * y;
+            if (d > 48) continue;
+            bool rim = d > 27 && d <= 39;
+            bool dash = bonded || ((x + 8) / 2 + (y + 8) / 2) % 2 == 0;
+            ksm_px(fb, cx + x, cy + y, active ? d <= 39 : rim && dash);
+        }
+    ksm_glyph3x5(fb, cx - 1, cy - 2, (char)('1' + profile), !active);
+}
+
+static void backdrop(uint8_t *fb, uint32_t now, bool live) {
+    int sway = live ? wave(now / 260u) : 0;
+    /* Reeds and cattails along both banks */
+    cattail(fb, 2, 66, 144, sway);
+    cattail(fb, 65, 26, 100, -sway);
+    cattail(fb, 1, 108, 144, -sway);
+    cattail(fb, 66, 112, 144, sway);
+    for (int i = 0; i < 12; i++) { /* grass tufts */
+        int x = i & 1 ? 67 - i % 5 : i % 5;
+        for (int j = 0; j < 7 + i % 4; j++)
+            ksm_px(fb, x + (j > 4 ? (i & 1 ? -1 : 1) : 0), 143 - i / 2 - j, 1);
+    }
+    /* Ripples drifting across the water */
+    for (uint32_t i = 0; i < 22u; i++) {
+        int y = 16 + (int)(i * 6u);
+        int x = (int)((i * 41u + (i & 1u ? now / 350u : 68u - now / 350u % 68u)) % 68u);
+        box(fb, x, y, 2 + (int)(i % 3u) * 2, 1, 1);
+        if (i % 4u == 0u) box(fb, x + 2, y + 2, 3, 1, 1);
+    }
+    /* Pebbles of duckweed */
+    static const uint8_t WEED[9][2] = {{21, 30}, {59, 46}, {8, 61}, {47, 76}, {17, 90},
+                                       {60, 99}, {30, 113}, {12, 128}, {49, 136}};
+    for (int i = 0; i < 9; i++) {
+        box(fb, WEED[i][0], WEED[i][1], 2, 3, 1);
+        box(fb, WEED[i][0] - 1, WEED[i][1] + 1, 4, 1, 1);
+    }
+    /* Two tadpoles wriggling in opposite directions */
+    for (int k = 0; k < 2; k++) {
+        int x = (int)(now / (k ? 170u : 120u) % 90u) - 10, y = k ? 122 : 79;
+        if (k) x = 67 - x;
+        int dir = k ? -1 : 1;
+        box(fb, x, y - 1, 3, 3, 1);
+        for (int i = 1; i < 6; i++)
+            ksm_px(fb, x + (dir > 0 ? -i : 2 + i), y + wave(now / 60u + (uint32_t)i * 3u) / 2, 1);
+    }
+}
+
+void ksm_preset_render_left(uint8_t fb[KSM_FB_BYTES], const ksm_state_t *s) {
+    static uint32_t last;
+    bool live = flowing(&last, s->now_ms);
+    uint32_t now = s->now_ms;
+    box(fb, 0, 0, 68, 160, 0);
+
+    bool usb = s->transport == KSM_TRANSPORT_USB;
+    bool linked = usb || (s->transport == KSM_TRANSPORT_BLE &&
+                          (s->profiles_connected >> s->active_profile & 1));
+    backdrop(fb, now, live);
+
+    int y = 13;
+    for (int i = 0; i < 5; i++) {
+        bool active = i == s->active_profile;
+        bool bonded = s->profiles_bonded >> i & 1;
+        bool connected = s->profiles_connected >> i & 1;
+        if (active) {
+            ring(fb, linked ? 37 : 36, linked ? y + 36 : y + 27, 27 + (int)(now / 150u % 4u));
+            if (!linked) {
+                int bob = live && now / 600u % 2u;
+                stamp(fb, 9, y + 16 + bob, &FROG_PEEK, &FROG_PEEK_MASK);
+            } else {
+                bool talk = random_chat(s->now_ms);
+                stamp(fb, 11, y + 5, talk ? &FROG_TALK : &FROG_SIT, talk ? &FROG_TALK_MASK : &FROG_SIT_MASK);
+            }
+            badge(fb, 8, y + 9, i, true, bonded);
+            y += 47;
+            continue;
+        }
+        int px = i & 1 ? 23 : 8, fx = px + 10;
+        halo(fb, px, y + 8, &LILYPAD);
+        if (connected) { /* in full bloom, with fireflies */
+            box(fb, fx - 1, y + 3, 19, 9, 0);
+            stamp(fb, fx, y + 3, &FLOWER, &FLOWER_MASK);
+            for (int k = 0; k < 3; k++) {
+                int x = fx - 3 + k * 10, t = y + 2 + wave(now / 140u + (uint32_t)k * 5u);
+                ksm_px(fb, x, t, 1);
+                if ((now / 300u + (uint32_t)k) % 3u == 0u) {
+                    box(fb, x - 1, t, 3, 1, 1);
+                    box(fb, x, t - 1, 1, 3, 1);
+                }
+            }
+        } else if (bonded) { /* paired and waiting: a closed bud */
+            stamp(fb, fx + 4, y + 3, &BUD, &BUD_MASK);
+        }
+        badge(fb, i & 1 ? 12 : 55, y + 11, i, false, bonded);
+        y += 21;
+    }
+
+    /* Header and keys go on top of the scenery. Caps takes over the sign. */
+    const char *sign = usb ? "USB" : linked ? "LINKED" : "SEARCH";
+    if (s->locks & KSM_LOCK_CAPS) sign = "CAPS";
+    else if (s->locks & KSM_LOCK_CAPS_WORD) sign = "CAPSWORD";
+    header(fb, sign, s->central_battery, s->central_charging, now);
+    box(fb, 0, 143, 68, 17, 0);
+    /* Shift, Ctrl, Alt, GUI */
+    static const uint8_t BIT[4] = {KSM_MOD_SHIFT, KSM_MOD_CTRL, KSM_MOD_ALT, KSM_MOD_GUI};
+    for (int k = 0; k < 4; k++) modpad(fb, 9 + k * 16 + (k > 1), "SCAG"[k], s->mods & BIT[k]);
 }
