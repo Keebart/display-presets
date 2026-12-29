@@ -97,7 +97,10 @@ static void right_side(uint8_t *fb, const ksm_state_t *s) {
     }
     BOX(5, 66, 58, 1, 1);
 
-    /* Palette: colours 30..37, the held modifier picks one */
+    /* Palette: colours 30..37. Each held modifier lights its own colour; with none held, white (37) does. The ESC code
+     * follows the first held one in the order below. */
+    static const uint8_t COLOUR_MOD[8] = {0, KSM_MOD_SHIFT, KSM_MOD_CTRL, KSM_MOD_ALT, KSM_MOD_GUI, 0, 0, 0};
+    const uint8_t held = s->mods & (KSM_MOD_SHIFT | KSM_MOD_CTRL | KSM_MOD_ALT | KSM_MOD_GUI);
     int code = 37;
     if (s->mods & KSM_MOD_SHIFT) code = 31;
     else if (s->mods & KSM_MOD_CTRL) code = 32;
@@ -107,7 +110,8 @@ static void right_side(uint8_t *fb, const ksm_state_t *s) {
         int x = 6 + i * 7;
         ksm_rect(fb, x, 72, 7, 11, 1);
         shade(fb, x, 72, 7, 11, i / 2 + 1);
-        if (code == 30 + i) BOX(x, 85, 7, 3, 1);
+        int lit = COLOUR_MOD[i] ? (held & COLOUR_MOD[i]) != 0 : (i == 7 && !held);
+        if (lit) BOX(x, 85, 7, 3, 1);
     }
     char esc[8] = {'E', 'S', 'C', '[', '3', (char)('0' + code % 10), 'm', 0};
     text(fb, 13, 92, esc, 7, 1);
