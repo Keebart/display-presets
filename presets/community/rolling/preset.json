@@ -1,0 +1,28 @@
+{
+  "schema": 2,
+  "id": "rolling",
+  "name": "rolling Layer Strip",
+  "tagline": "Rolling: an Arch user’s day.",
+  "description": "Arch users joy.",
+  "displays": {
+    "oled_64x128": {
+      "entry": "oled/preset.c",
+      "boards": [
+        "corne_choc_pro",
+        "sofle_choc_pro"
+      ]
+    },
+    "sharp_mip_68x160": {
+      "entry": "sharp_mip/preset.c",
+      "boards": [
+        "corne_choc_pro_bt",
+        "sofle_choc_pro_bt",
+        "piantor_pro_bt"
+      ]
+    }
+  },
+  "author": {
+    "name": "am-zed",
+    "github": "https://github.com/am-zed/mip-display-presets"
+  }
+}

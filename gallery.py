@@ -5,7 +5,9 @@ import base64
 import hashlib
 import json
 from pathlib import Path
+import re
 import subprocess
+import sys
 import tempfile
 import html as h
 
@@ -15,7 +17,7 @@ from animation import animation_mode
 from build import ROOT, BOARDS, KINDS, DEFAULT_PRESET, number, preset_directories, preset_dir, read, validate
 
 
-def render(kind, path):
+def writable_bytes(path):
     with tempfile.TemporaryDirectory() as d:
         obj = Path(d) / "preset.o"
         subprocess.run(
@@ -24,6 +26,11 @@ def render(kind, path):
                 "-std=c11",
                 "-Os",
                 "-ffreestanding",
+                "-fno-common",  # Include tentative definitions in BSS.
+                # Only this size probe is non-PIC. On ELF this keeps tables
+                # of constant pointers in read-only storage, as on the MCU.
+                "-fno-pic",
+                "-fno-pie",
                 "-Wall",
                 "-Wextra",
                 "-Werror",
@@ -38,8 +45,19 @@ def render(kind, path):
             check=True,
         )
         sections = subprocess.check_output(["size", str(obj)], text=True).splitlines()[1].split()
-        if int(sections[1]) + int(sections[2]) > 2048:
-            raise ValueError("Static data exceeds 2 KiB")
+        total = int(sections[1]) + int(sections[2])
+        if sys.platform == "darwin":
+            # Mach-O still puts constant pointer tables in __DATA,__const.
+            detail = subprocess.check_output(["size", "-m", str(obj)], text=True)
+            match = re.search(r"Section \(__DATA, __const\):\s*(\d+)", detail)
+            if match:
+                total -= int(match[1])
+        return total
+
+
+def render(kind, path):
+    if writable_bytes(path) > 2048:
+        raise ValueError("Static data exceeds 2 KiB")
     engine = preview.LivePresetCompiler(kind, path, ROOT / "sdk")
     data = bytearray()
     try:
