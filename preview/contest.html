@@ -95,6 +95,8 @@
     .empty p { margin-bottom: 10px; font-size: 15px; }
     .empty a { font-weight: 500; }
     ol { list-style: none; padding: 0; }
+    #board-sort { width: auto; min-height: 42px; padding: 9px 12px; color: #d3e2f5; font-size: 15px; font-weight: 500; background: #11253f; border-color: #375378; border-radius: 9px; cursor: pointer; }
+    #board-sort:focus-visible { outline: 2px solid var(--ice); }
     #preview-toggle { min-height: 42px; padding: 9px 14px; background: transparent; color: #d3e2f5; }
     #preview-toggle::before { content: ""; width: 4px; height: 12px; border-inline: 3px solid currentColor; box-sizing: content-box; }
     #preview-toggle.paused::before { width: 0; height: 0; border: 7px solid transparent; border-right: 0; border-left: 11px solid currentColor; }
@@ -299,6 +301,11 @@
             <h2 id="leaderboards">Community leaderboards</h2>
             <p id="voting-info">Choose up to three designs per display type with your GitHub account. Results appear when voting closes.</p>
           </div>
+          <select id="board-sort" aria-label="Sort both leaderboards" hidden>
+            <option value="votes">Vote rank</option>
+            <option value="downloads">Most downloaded</option>
+            <option value="name">Name</option>
+          </select>
           <button type="button" class="btn" id="preview-toggle" hidden>Pause previews</button>
           <form id="account" method="post" hidden></form>
         </div>

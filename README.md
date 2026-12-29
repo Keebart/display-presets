@@ -128,7 +128,11 @@ The SDK and examples are self-contained. No Studio checkout, configuration servi
 | OLED · Corne Choc Pro and Sofle Choc Pro | `oled/preset.c`, `sdk/oled_canvas.h` | 64 × 128. Implement `kso_preset_render`. Use `state->is_left` to select the side. Animation uses `now_ms`. |
 | Sharp MiP · Corne Choc Pro BT, Sofle Choc Pro BT and Piantor Pro BT | `sharp_mip/preset.c`, `sdk/mip_canvas.h` | 68 × 160. Implement `ksm_preset_render_left` and `ksm_preset_render_right`. Animation uses `now_ms`. A disconnected peripheral can have limited telemetry. |
 
-Read the two `*_preset.h` headers for the state fields and flags. Use the SDK helpers to clip pixels and write text. Keep drawing bounded, integer-only, with at most 2 KiB of static writable data. No heap, sleeps, polling loops, device access, persistent storage, communication or input handling. Do not record key history. The firmware owns power, startup, rotation, sleep and the wireless link.
+Read the two `*_preset.h` headers for the state fields and flags. Use the SDK helpers to clip pixels and write text. Keep drawing bounded, integer-only, with at most 2 KiB of static writable data and 1 KiB of stack per render path, including nested helpers. No heap, sleeps, polling loops, device access, persistent storage, communication or input handling. Do not record key history. The firmware owns power, startup, rotation, sleep and the wireless link.
+
+The browser simulator cannot reproduce a keyboard stack overflow. Large local arrays can freeze a display or prevent the halves from connecting. Reuse the supplied frame buffer or small, bounded scratch buffers. Firmware builds check an ARM GCC estimate using `-fstack-usage` and the compiled calls. The estimate excludes firmware and library code. It may overestimate callbacks and cannot guarantee runtime safety.
+
+With Arm GNU Toolchain installed, check your renderer before building firmware with `python3 stack_usage.py presets/community/my_design/sharp_mip/preset.c`. For an OLED design, use its `oled/preset.c` path.
 
 ## Browser preview and builds
 

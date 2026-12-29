@@ -140,6 +140,9 @@ def build(name, board, role, source, out, *, keyboard_test=False, screen=True):
     if role not in (["left", "right", "peripheral"] if snippet else ["wired"]):
         raise ValueError("Wrong firmware role")
     path = preset_dir(name) / meta["displays"][kind]["entry"]
+    if screen:
+        from stack_usage import check_stack
+        check_stack(path)
     common = source / ("studio" if snippet else "keyboards/keebart/common")
     release = int(
         re.search(r"#define KEEBART_RELEASE_ID (\d+)", (common / "release.h").read_text())[1]

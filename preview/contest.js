@@ -330,6 +330,7 @@ function renderBoard({ display, entries, choices }, { phase, login, maxChoices }
   const inputs = [];
   for (const entry of entries) {
     const row = node("li");
+    row.dataset.preset = entry.id;
     const preview = link("", encodeURIComponent(entry.id) + ".html?display=" + display);
     preview.className = "entry-link";
     preview.target = "_blank";
@@ -365,6 +366,55 @@ function renderBoard({ display, entries, choices }, { phase, login, maxChoices }
   if (inputs.length) renderBallot(container, display, inputs, maxChoices);
 }
 
+async function showDownloads({ phase, boards }) {
+  // Optional data. Keep voting and previews independent of the download service.
+  let counts;
+  try {
+    const response = await fetch(api + "/downloads", {
+      credentials: "omit", signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) return;
+    const totals = await response.json();
+    counts = new Map(totals.filter(row => Number.isSafeInteger(row.downloads) && row.downloads >= 0)
+      .map(row => [row.display + "/" + row.id, row.downloads]));
+  } catch {
+    return;
+  }
+  const lists = [];
+  for (const { display } of boards) {
+    const list = el(display).querySelector(".entries");
+    if (!list) continue;
+    const rows = Array.from(list.children, row => {
+      const downloads = counts.get(display + "/" + row.dataset.preset);
+      if (downloads !== undefined) {
+        const label = node("small", downloads.toLocaleString() + (downloads === 1 ? " download" : " downloads"));
+        label.title = "Studio downloads for this display type";
+        row.querySelector(".open-simulator").before(label);
+      }
+      return { row, downloads, name: row.querySelector(".entry-name").textContent };
+    });
+    lists.push({ list, rows });
+  }
+  // The server randomizes the ballot. Published ranks and awards always use votes.
+  if (!["submissions", "results"].includes(phase) ||
+      !lists.some(({ rows }) => rows.length > 1 && rows.some(r => r.downloads !== undefined))) return;
+  const sort = el("board-sort");
+  if (phase !== "results") sort.querySelector('[value="votes"]').remove();
+  sort.value = phase === "results" ? "votes" : "downloads";
+  sort.hidden = false;
+  function reorder() {
+    for (const { list, rows } of lists) {
+      // Start from the original server order for ties. Reuse the live preview nodes.
+      const ordered = rows.slice();
+      if (sort.value === "downloads") ordered.sort((a, b) => (b.downloads ?? -1) - (a.downloads ?? -1));
+      if (sort.value === "name") ordered.sort((a, b) => a.name.localeCompare(b.name));
+      list.append(...ordered.map(item => item.row));
+    }
+  }
+  sort.addEventListener("change", reorder);
+  if (phase === "submissions") reorder();
+}
+
 async function loadContest() {
   // Use one local origin for the OAuth callback and credentialed API requests.
   if (location.origin === "http://127.0.0.1:8765") {
@@ -378,6 +428,7 @@ async function loadContest() {
     renderPrizes(contest.couponEuros);
     renderStatus(contest);
     for (const board of contest.boards) renderBoard(board, contest);
+    void showDownloads(contest);
     refreshPlayers();
     if (contest.phase === "submissions" || contest.phase === "voting") await loadParticipants(contest);
   } catch (error) {

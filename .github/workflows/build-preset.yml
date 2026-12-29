@@ -54,12 +54,30 @@ jobs:
     outputs:
       matrix: ${{ steps.targets.outputs.matrix }}
       contributions: ${{ steps.targets.outputs.contributions }}
+      qmk: ${{ steps.revisions.outputs.qmk }}
+      zmk: ${{ steps.revisions.outputs.zmk }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
           fetch-depth: 0
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends clang lld
+      # Resolve moving branches once so split halves always use the same release.
+      - id: revisions
+        if: github.event_name != 'schedule' && !inputs.catalog_only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          QMK_REF: ${{ inputs.qmk_ref || 'feature/keebart-studio-layer-rgb' }}
+          ZMK_REF: ${{ inputs.zmk_ref || 'keebart-studio' }}
+        run: |
+          resolve() {
+            local sha
+            sha=$(gh api -X GET "repos/Keebart/$2/commits" -f sha="$3" -F per_page=1 --jq '.[0].sha') || return 1
+            [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || return 1
+            echo "$1=$sha" >> "$GITHUB_OUTPUT"
+          }
+          resolve qmk vial-qmk-keebart "$QMK_REF"
+          resolve zmk zmk-config "$ZMK_REF"
       - id: targets
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
@@ -140,7 +158,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: Keebart/vial-qmk-keebart
-          ref: ${{ inputs.qmk_ref || 'feature/keebart-studio-layer-rgb' }}
+          ref: ${{ needs.preview.outputs.qmk }}
           submodules: recursive
           persist-credentials: false
           path: firmware
@@ -148,7 +166,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: Keebart/zmk-config
-          ref: ${{ inputs.zmk_ref || 'keebart-studio' }}
+          ref: ${{ needs.preview.outputs.zmk }}
           persist-credentials: false
           path: firmware
       - if: matrix.role != 'wired'
